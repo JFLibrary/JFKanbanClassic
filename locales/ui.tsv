@@ -1,0 +1,265 @@
+en	de	es	fr	it
+Update in Microsoft Store	Im Microsoft Store aktualisieren	Actualizar en Microsoft Store	Mettre à jour dans Microsoft Store	Aggiorna in Microsoft Store
+Microsoft Store manages updates according to your Windows settings.	Der Microsoft Store verwaltet Updates entsprechend deinen Windows-Einstellungen.	Microsoft Store administra las actualizaciones según la configuración de Windows.	Microsoft Store gère les mises à jour selon vos paramètres Windows.	Microsoft Store gestisce gli aggiornamenti in base alle impostazioni di Windows.
+Privacy policy	Datenschutzhinweise	Política de privacidad	Politique de confidentialité	Informativa sulla privacy
+Microsoft Store could not be opened. You can visit the app's page in your browser.	Der Microsoft Store konnte nicht geöffnet werden. Du kannst die App-Seite im Browser aufrufen.	No se pudo abrir Microsoft Store. Puedes visitar la página de la aplicación en el navegador.	Impossible d’ouvrir Microsoft Store. Vous pouvez consulter la page de l’application dans votre navigateur.	Impossibile aprire Microsoft Store. Puoi visitare la pagina dell’app nel browser.
+Open Store website	Store-Webseite öffnen	Abrir sitio web de la Store	Ouvrir le site du Store	Apri il sito dello Store
+The change timestamp is exhausted. The data file was not modified.	Der Änderungszeitstempel ist ausgeschöpft. Die Datendatei wurde nicht verändert.	La marca de tiempo de cambios está agotada. No se modificó el archivo de datos.	L’horodatage des modifications est épuisé. Le fichier de données n’a pas été modifié.	Il timestamp delle modifiche è esaurito. Il file di dati non è stato modificato.
+The update manifest is invalid or too large.	Das Update-Manifest ist ungültig oder zu groß.	El manifiesto de actualización no es válido o es demasiado grande.	Le manifeste de mise à jour est invalide ou trop volumineux.	Il manifesto di aggiornamento non è valido o è troppo grande.
+The package signature is too large.	Die Paketsignatur ist zu groß.	La firma del paquete es demasiado grande.	La signature du paquet est trop volumineuse.	La firma del pacchetto è troppo grande.
+Loading boards…	Boards werden geladen…	Cargando tableros…	Chargement des tableaux…	Caricamento delle bacheche…
+General	Allgemein	General	Général	Generale
+Appearance	Anzeige	Apariencia	Affichage	Aspetto
+Theme	Design	Tema	Thème	Tema
+Use system setting	Wie System	Según el sistema	Selon le système	Come il sistema
+Dark	Dunkel	Oscuro	Sombre	Scuro
+Light	Hell	Claro	Clair	Chiaro
+Light blue	Hellblau	Azul claro	Bleu clair	Azzurro
+Dark blue	Dunkelblau	Azul oscuro	Bleu foncé	Blu scuro
+Use system setting follows Windows light or dark mode automatically.	„Wie System“ folgt automatisch dem hellen oder dunklen Windows-Design.	«Según el sistema» sigue automáticamente el modo claro u oscuro de Windows.	« Selon le système » suit automatiquement le mode clair ou sombre de Windows.	«Come il sistema» segue automaticamente la modalità chiara o scura di Windows.
+New board	Neues Board	Nuevo tablero	Nouveau tableau	Nuova bacheca
+Create a board	Board erstellen	Crear un tablero	Créer un tableau	Crea una bacheca
+Choose a board	Board auswählen	Elegir un tablero	Choisir un tableau	Scegli una bacheca
+Board	Board	Tablero	Tableau	Bacheca
+Calendar	Kalender	Calendario	Calendrier	Calendario
+Board actions	Board-Aktionen	Acciones del tablero	Actions du tableau	Azioni della bacheca
+Edit board	Board bearbeiten	Editar tablero	Modifier le tableau	Modifica bacheca
+Manage boards	Boards verwalten	Gestionar tableros	Gérer les tableaux	Gestisci bacheche
+Delete board	Board löschen	Eliminar tablero	Supprimer le tableau	Elimina bacheca
+Settings	Einstellungen	Configuración	Paramètres	Impostazioni
+Kanban Tasker logo	Kanban-Tasker-Logo	Logotipo de Kanban Tasker	Logo de Kanban Tasker	Logo di Kanban Tasker
+New task	Neue Aufgabe	Nueva tarea	Nouvelle tâche	Nuova attività
+Edit task	Aufgabe bearbeiten	Editar tarea	Modifier la tâche	Modifica attività
+Title	Titel	Título	Titre	Titolo
+Description	Beschreibung	Descripción	Description	Descrizione
+Column	Spalte	Columna	Colonne	Colonna
+Priority	Priorität	Prioridad	Priorité	Priorità
+Low	Niedrig	Baja	Basse	Bassa
+Medium	Mittel	Media	Moyenne	Media
+High	Hoch	Alta	Haute	Alta
+Low priority	Niedrige Priorität	Prioridad baja	Priorité basse	Priorità bassa
+Medium priority	Mittlere Priorität	Prioridad media	Priorité moyenne	Priorità media
+High priority	Hohe Priorität	Prioridad alta	Priorité haute	Priorità alta
+Tags	Tags	Etiquetas	Étiquettes	Etichette
+Type a tag and press Enter	Tag eingeben und Enter drücken	Escribe una etiqueta y pulsa Intro	Saisissez une étiquette et appuyez sur Entrée	Scrivi un'etichetta e premi Invio
+Date information	Datumsangaben	Fechas	Dates	Date
+Due date	Fällig am	Fecha de vencimiento	Date d’échéance	Data di scadenza
+Choose a date	Datum auswählen	Elegir una fecha	Choisir une date	Scegli una data
+Clear due date	Fälligkeitsdatum entfernen	Quitar fecha de vencimiento	Effacer la date d’échéance	Rimuovi data di scadenza
+Due time	Fällig um	Hora de vencimiento	Heure d’échéance	Ora di scadenza
+Clear due time	Fälligkeitszeit entfernen	Quitar hora de vencimiento	Effacer l’heure d’échéance	Rimuovi ora di scadenza
+Reminder	Erinnerung	Recordatorio	Rappel	Promemoria
+Start date	Beginn	Fecha de inicio	Date de début	Data di inizio
+Clear start date	Startdatum entfernen	Quitar fecha de inicio	Effacer la date de début	Rimuovi data di inizio
+Finish date	Abschluss	Fecha de finalización	Date de fin	Data di fine
+Clear finish date	Abschlussdatum entfernen	Quitar fecha de finalización	Effacer la date de fin	Rimuovi data di fine
+Save	Speichern	Guardar	Enregistrer	Salva
+Cancel	Abbrechen	Cancelar	Annuler	Annulla
+Delete	Löschen	Eliminar	Supprimer	Elimina
+Close	Schließen	Cerrar	Fermer	Chiudi
+Discard	Verwerfen	Descartar	Abandonner	Scarta
+Your boards, in one local file	Deine Boards in einer lokalen Datei	Tus tableros en un archivo local	Vos tableaux dans un fichier local	Le tue bacheche in un file locale
+Ready for your first board	Bereit für dein erstes Board	Todo listo para tu primer tablero	Prêt pour votre premier tableau	Tutto pronto per la prima bacheca
+Create a data file or open an existing one. Choose a locally available Nextcloud folder to use the same boards on your other devices.	Erstelle eine Datendatei oder öffne eine vorhandene. Wähle einen lokal verfügbaren Nextcloud-Ordner, um dieselben Boards auf deinen anderen Geräten zu nutzen.	Crea un archivo de datos o abre uno existente. Elige una carpeta de Nextcloud disponible localmente para usar los mismos tableros en tus otros dispositivos.	Créez un fichier de données ou ouvrez un fichier existant. Choisissez un dossier Nextcloud disponible localement pour retrouver vos tableaux sur vos autres appareils.	Crea un file di dati o aprine uno esistente. Scegli una cartella Nextcloud disponibile localmente per usare le stesse bacheche sugli altri dispositivi.
+Create a board to start organizing your tasks.	Erstelle ein Board, um deine Aufgaben zu organisieren.	Crea un tablero para empezar a organizar tus tareas.	Créez un tableau pour commencer à organiser vos tâches.	Crea una bacheca per iniziare a organizzare le tue attività.
+Create data file	Datendatei erstellen	Crear archivo de datos	Créer un fichier de données	Crea file di dati
+Open data file	Datendatei öffnen	Abrir archivo de datos	Ouvrir un fichier de données	Apri file di dati
+Create your first board	Erstes Board erstellen	Crear tu primer tablero	Créer votre premier tableau	Crea la tua prima bacheca
+Choose a local data file to get started.	Wähle eine lokale Datendatei, um loszulegen.	Elige un archivo de datos local para empezar.	Choisissez un fichier de données local pour commencer.	Scegli un file di dati locale per iniziare.
+No data file open	Keine Datendatei geöffnet	Ningún archivo de datos abierto	Aucun fichier de données ouvert	Nessun file di dati aperto
+No data file open.	Keine Datendatei geöffnet.	Ningún archivo de datos abierto.	Aucun fichier de données ouvert.	Nessun file di dati aperto.
+Saved locally	Lokal gespeichert	Guardado localmente	Enregistré localement	Salvato localmente
+Saved locally.	Lokal gespeichert.	Guardado localmente.	Enregistré localement.	Salvato localmente.
+Saving…	Speichern…	Guardando…	Enregistrement…	Salvataggio…
+File needs attention	Dateiproblem	Problema con el archivo	Problème de fichier	Problema con il file
+Your sync app manages transfers to other devices.	Deine Sync-App übernimmt die Übertragung auf andere Geräte.	Tu aplicación de sincronización transfiere los datos a otros dispositivos.	Votre application de synchronisation transfère les données vers les autres appareils.	La tua app di sincronizzazione trasferisce i dati agli altri dispositivi.
+Please check	Bitte prüfen	Revisa los datos	Veuillez vérifier	Controlla
+Discard task draft?	Aufgabenentwurf verwerfen?	¿Descartar el borrador de la tarea?	Abandonner le brouillon de la tâche ?	Scartare la bozza dell'attività?
+Your unsaved changes will be discarded.	Deine ungespeicherten Änderungen werden verworfen.	Se descartarán los cambios sin guardar.	Vos modifications non enregistrées seront perdues.	Le modifiche non salvate andranno perse.
+None	Keine	Ninguno	Aucun	Nessuno
+At time of due date	Zur Fälligkeit	A la hora de vencimiento	À l’échéance	Alla scadenza
+5 minutes before	5 Minuten vorher	5 minutos antes	5 minutes avant	5 minuti prima
+10 minutes before	10 Minuten vorher	10 minutos antes	10 minutes avant	10 minuti prima
+15 minutes before	15 Minuten vorher	15 minutos antes	15 minutes avant	15 minuti prima
+1 hour before	1 Stunde vorher	1 hora antes	1 heure avant	1 ora prima
+2 hours before	2 Stunden vorher	2 horas antes	2 heures avant	2 ore prima
+1 day before	1 Tag vorher	1 día antes	1 jour avant	1 giorno prima
+2 days before	2 Tage vorher	2 días antes	2 jours avant	2 giorni prima
++ New column	+ Neue Spalte	+ Nueva columna	+ Nouvelle colonne	+ Nuova colonna
+New column	Neue Spalte	Nueva columna	Nouvelle colonne	Nuova colonna
+{0} column	Spalte {0}	Columna {0}	Colonne {0}	Colonna {0}
+Drag to move this column	Ziehen, um diese Spalte zu verschieben	Arrastra para mover esta columna	Faites glisser pour déplacer cette colonne	Trascina per spostare questa colonna
+Expand {0}	{0} ausklappen	Expandir {0}	Développer {0}	Espandi {0}
+Collapse {0}	{0} einklappen	Contraer {0}	Réduire {0}	Comprimi {0}
+Expand column	Spalte ausklappen	Expandir columna	Développer la colonne	Espandi colonna
+Collapse column	Spalte einklappen	Contraer columna	Réduire la colonne	Comprimi colonna
+New task in {0}	Neue Aufgabe in {0}	Nueva tarea en {0}	Nouvelle tâche dans {0}	Nuova attività in {0}
+{0} column actions	Aktionen für Spalte {0}	Acciones de la columna {0}	Actions de la colonne {0}	Azioni della colonna {0}
+Move left	Nach links verschieben	Mover a la izquierda	Déplacer à gauche	Sposta a sinistra
+Move right	Nach rechts verschieben	Mover a la derecha	Déplacer à droite	Sposta a destra
+Edit column	Spalte bearbeiten	Editar columna	Modifier la colonne	Modifica colonna
+Delete column	Spalte löschen	Eliminar columna	Supprimer la colonne	Elimina colonna
+Delete column?	Spalte löschen?	¿Eliminar columna?	Supprimer la colonne ?	Eliminare la colonna?
+Delete “{0}” and all its tasks?	„{0}“ und alle zugehörigen Aufgaben löschen?	¿Eliminar «{0}» y todas sus tareas?	Supprimer « {0} » et toutes ses tâches ?	Eliminare «{0}» e tutte le sue attività?
+{0} tasks	{0} Aufgaben	{0} tareas	{0} tâches	{0} attività
+ · limit reached	 · Limit erreicht	 · límite alcanzado	 · limite atteinte	 · limite raggiunto
+Drop a task here	Aufgabe hier ablegen	Suelta una tarea aquí	Déposez une tâche ici	Rilascia un'attività qui
+Due {0:d}	Fällig am {0:d}	Vence el {0:d}	Échéance le {0:d}	Scadenza: {0:d}
+Move up	Nach oben verschieben	Mover hacia arriba	Déplacer vers le haut	Sposta in alto
+Move down	Nach unten verschieben	Mover hacia abajo	Déplacer vers le bas	Sposta in basso
+Move to column	In Spalte verschieben	Mover a columna	Déplacer vers la colonne	Sposta nella colonna
+Delete task	Aufgabe löschen	Eliminar tarea	Supprimer la tâche	Elimina attività
+Delete task?	Aufgabe löschen?	¿Eliminar tarea?	Supprimer la tâche ?	Eliminare l'attività?
+Delete “{0}”?	„{0}“ löschen?	¿Eliminar «{0}»?	Supprimer « {0} » ?	Eliminare «{0}»?
+Created when first saved	Wird beim ersten Speichern erstellt	Se crea al guardar por primera vez	Création au premier enregistrement	Creazione al primo salvataggio
+Created {0:g}	Erstellt am {0:g}	Creada el {0:g}	Créée le {0:g}	Creata il {0:g}
+Days since creation: {0}	Tage seit Erstellung: {0}	Días desde la creación: {0}	Jours depuis la création : {0}	Giorni dalla creazione: {0}
+Days worked on: {0}	Bearbeitungsdauer in Tagen: {0}	Días de trabajo: {0}	Durée du travail en jours : {0}	Giorni di lavoro: {0}
+Column no longer available	Spalte nicht mehr verfügbar	Columna ya no disponible	Colonne indisponible	Colonna non più disponibile
+This task changed on another device. Saving updates only the fields you changed.	Diese Aufgabe wurde auf einem anderen Gerät geändert. Beim Speichern werden nur die von dir bearbeiteten Felder aktualisiert.	Esta tarea cambió en otro dispositivo. Al guardar solo se actualizan los campos que has modificado.	Cette tâche a été modifiée sur un autre appareil. L’enregistrement ne met à jour que les champs que vous avez modifiés.	Questa attività è stata modificata su un altro dispositivo. Il salvataggio aggiorna solo i campi che hai modificato.
+This task or its column was deleted on another device. Your draft is kept here, but cannot overwrite the deletion.	Diese Aufgabe oder ihre Spalte wurde auf einem anderen Gerät gelöscht. Dein Entwurf bleibt hier erhalten, kann die Löschung aber nicht überschreiben.	Esta tarea o su columna se eliminó en otro dispositivo. El borrador se conserva aquí, pero no puede anular la eliminación.	Cette tâche ou sa colonne a été supprimée sur un autre appareil. Votre brouillon est conservé ici, mais ne peut pas annuler la suppression.	Questa attività o la sua colonna è stata eliminata su un altro dispositivo. La bozza rimane qui, ma non può annullare l'eliminazione.
+Choose a column.	Wähle eine Spalte.	Elige una columna.	Choisissez une colonne.	Scegli una colonna.
+Remove tag {0}	Tag {0} entfernen	Quitar etiqueta {0}	Retirer l’étiquette {0}	Rimuovi etichetta {0}
+Delete board?	Board löschen?	¿Eliminar tablero?	Supprimer le tableau ?	Eliminare la bacheca?
+Delete “{0}”, all its columns and all its tasks?	„{0}“, alle Spalten und alle Aufgaben darin löschen?	¿Eliminar «{0}», todas sus columnas y todas sus tareas?	Supprimer « {0} », toutes ses colonnes et toutes ses tâches ?	Eliminare «{0}», tutte le sue colonne e tutte le sue attività?
+Board name	Board-Name	Nombre del tablero	Nom du tableau	Nome della bacheca
+Notes	Notizen	Notas	Notes	Note
+Column name	Spaltenname	Nombre de la columna	Nom de la colonne	Nome della colonna
+Task limit (0 = no limit)	Aufgabenlimit (0 = kein Limit)	Límite de tareas (0 = sin límite)	Limite de tâches (0 = aucune limite)	Limite attività (0 = nessun limite)
+Enter a whole number for the task limit.	Gib eine ganze Zahl als Aufgabenlimit ein.	Introduce un número entero para el límite de tareas.	Saisissez un nombre entier pour la limite de tâches.	Inserisci un numero intero per il limite di attività.
+Select boards to delete, including all their tasks.	Wähle die Boards aus, die mit allen zugehörigen Aufgaben gelöscht werden sollen.	Selecciona los tableros que quieras eliminar, incluidas todas sus tareas.	Sélectionnez les tableaux à supprimer, avec toutes leurs tâches.	Seleziona le bacheche da eliminare, incluse tutte le loro attività.
+Delete selected boards	Ausgewählte Boards löschen	Eliminar tableros seleccionados	Supprimer les tableaux sélectionnés	Elimina bacheche selezionate
+Select at least one board.	Wähle mindestens ein Board aus.	Selecciona al menos un tablero.	Sélectionnez au moins un tableau.	Seleziona almeno una bacheca.
+Confirm deletion of {0} board(s)	Löschen von {0} Board(s) bestätigen	Confirmar eliminación de {0} tablero(s)	Confirmer la suppression de {0} tableau(x)	Conferma eliminazione di {0} bacheche
+Press again to permanently delete the selected boards.	Klicke erneut, um die ausgewählten Boards endgültig zu löschen.	Pulsa de nuevo para eliminar definitivamente los tableros seleccionados.	Appuyez à nouveau pour supprimer définitivement les tableaux sélectionnés.	Premi di nuovo per eliminare definitivamente le bacheche selezionate.
+Boards deleted.	Boards gelöscht.	Tableros eliminados.	Tableaux supprimés.	Bacheche eliminate.
+Tasks due on	Aufgaben fällig am	Tareas que vencen el	Tâches arrivant à échéance le	Attività in scadenza il
+No tasks due on this date.	An diesem Tag sind keine Aufgaben fällig.	No hay tareas que venzan en esta fecha.	Aucune tâche n’arrive à échéance à cette date.	Nessuna attività in scadenza in questa data.
+Task calendar	Aufgabenkalender	Calendario de tareas	Calendrier des tâches	Calendario attività
+Any time	Ganztägig	Sin hora	Sans heure précise	Senza orario
+Language	Sprache	Idioma	Langue	Lingua
+Applies immediately on this device. Board names and task content stay unchanged.	Gilt sofort auf diesem Gerät. Board-Namen und Aufgabeninhalte bleiben unverändert.	Se aplica al instante en este dispositivo. Los nombres de los tableros y el contenido de las tareas no cambian.	S’applique immédiatement sur cet appareil. Les noms des tableaux et le contenu des tâches restent inchangés.	Si applica subito su questo dispositivo. I nomi delle bacheche e il contenuto delle attività restano invariati.
+Data file	Datendatei	Archivo de datos	Fichier de données	File di dati
+No data file selected.	Keine Datendatei ausgewählt.	Ningún archivo de datos seleccionado.	Aucun fichier de données sélectionné.	Nessun file di dati selezionato.
+The app saves locally after each change. Nextcloud or another sync app transfers the file. Keep it available offline on every device. Conflicting edits to the same field use the latest change.	Die App speichert nach jeder Änderung lokal. Nextcloud oder eine andere Sync-App überträgt die Datei. Halte sie auf jedem Gerät offline verfügbar. Bei widersprüchlichen Änderungen desselben Feldes gilt die letzte Änderung.	La aplicación guarda localmente después de cada cambio. Nextcloud u otra aplicación de sincronización transfiere el archivo. Mantenlo disponible sin conexión en todos los dispositivos. Si hay cambios contradictorios en el mismo campo, prevalece el más reciente.	L’application enregistre localement après chaque modification. Nextcloud ou une autre application de synchronisation transfère le fichier. Gardez-le disponible hors ligne sur chaque appareil. En cas de conflit sur un même champ, la dernière modification est retenue.	L'app salva localmente dopo ogni modifica. Nextcloud o un'altra app di sincronizzazione trasferisce il file. Mantienilo disponibile offline su ogni dispositivo. In caso di modifiche in conflitto sullo stesso campo, prevale l'ultima.
+App updates	App-Updates	Actualizaciones de la app	Mises à jour de l’application	Aggiornamenti dell'app
+Installed version: {0}	Installierte Version: {0}	Versión instalada: {0}	Version installée : {0}	Versione installata: {0}
+Select a newer Kanban Tasker Setup.exe or MSIX file stored on this PC.	Wähle eine neuere Kanban-Tasker-Setup.exe oder MSIX-Datei auf diesem PC aus.	Selecciona un archivo Setup.exe o MSIX más reciente de Kanban Tasker guardado en este PC.	Sélectionnez un fichier Setup.exe ou MSIX plus récent de Kanban Tasker sur ce PC.	Seleziona un file Setup.exe o MSIX più recente di Kanban Tasker salvato su questo PC.
+Install update from file…	Update aus Datei installieren…	Instalar actualización desde archivo…	Installer une mise à jour depuis un fichier…	Installa aggiornamento da file…
+Local updates are available in the installed app.	Lokale Updates sind in der installierten App verfügbar.	Las actualizaciones locales están disponibles en la aplicación instalada.	Les mises à jour locales sont disponibles dans l’application installée.	Gli aggiornamenti locali sono disponibili nell'app installata.
+Based on Kanban Tasker by Hunter Johnson. MIT license.	Basiert auf Kanban Tasker von Hunter Johnson. MIT-Lizenz.	Basado en Kanban Tasker de Hunter Johnson. Licencia MIT.	Basé sur Kanban Tasker de Hunter Johnson. Licence MIT.	Basato su Kanban Tasker di Hunter Johnson. Licenza MIT.
+Local file edition · No account required.	Lokale Dateiversion · Kein Konto erforderlich.	Edición de archivo local · No requiere cuenta.	Édition avec fichier local · Aucun compte requis.	Edizione con file locale · Nessun account richiesto.
+Install the packaged app to use local updates.	Installiere die gepackte App, um lokale Updates zu nutzen.	Instala el paquete de la aplicación para usar las actualizaciones locales.	Installez le package de l’application pour utiliser les mises à jour locales.	Installa il pacchetto dell'app per usare gli aggiornamenti locali.
+Select a Setup.exe or MSIX file.	Wähle eine Setup.exe- oder MSIX-Datei.	Selecciona un archivo Setup.exe o MSIX.	Sélectionnez un fichier Setup.exe ou MSIX.	Seleziona un file Setup.exe o MSIX.
+Checking update…	Update wird geprüft…	Comprobando actualización…	Vérification de la mise à jour…	Verifica aggiornamento…
+No newer version	Keine neuere Version	No hay una versión más reciente	Aucune version plus récente	Nessuna versione più recente
+Update Kanban Tasker?	Kanban Tasker aktualisieren?	¿Actualizar Kanban Tasker?	Mettre à jour Kanban Tasker ?	Aggiornare Kanban Tasker?
+Open update installer	Update-Installer öffnen	Abrir instalador de actualización	Ouvrir le programme de mise à jour	Apri programma di aggiornamento
+Reminders could not be scheduled. Install the MSIX package and check Windows notification settings.	Erinnerungen konnten nicht geplant werden. Installiere das MSIX-Paket und prüfe die Windows-Benachrichtigungseinstellungen.	No se pudieron programar los recordatorios. Instala el paquete MSIX y comprueba la configuración de notificaciones de Windows.	Impossible de planifier les rappels. Installez le package MSIX et vérifiez les paramètres de notification de Windows.	Impossibile pianificare i promemoria. Installa il pacchetto MSIX e controlla le impostazioni delle notifiche di Windows.
+Due {0:g}	Fällig am {0:g}	Vence el {0:g}	Échéance le {0:g}	Scadenza: {0:g}
+5 minutes	5 Minuten	5 minutos	5 minutes	5 minuti
+15 minutes	15 Minuten	15 minutos	15 minutes	15 minuti
+1 hour	1 Stunde	1 hora	1 heure	1 ora
+4 hours	4 Stunden	4 horas	4 heures	4 ore
+1 day	1 Tag	1 día	1 jour	1 giorno
+Snooze	Später erinnern	Posponer	Reporter	Posticipa
+Dismiss	Schließen	Descartar	Fermer	Ignora
+Board name cannot be empty.	Der Board-Name darf nicht leer sein.	El nombre del tablero no puede estar vacío.	Le nom du tableau ne peut pas être vide.	Il nome della bacheca non può essere vuoto.
+Column name cannot be empty.	Der Spaltenname darf nicht leer sein.	El nombre de la columna no puede estar vacío.	Le nom de la colonne ne peut pas être vide.	Il nome della colonna non può essere vuoto.
+Task title cannot be empty.	Der Aufgabentitel darf nicht leer sein.	El título de la tarea no puede estar vacío.	Le titre de la tâche ne peut pas être vide.	Il titolo dell'attività non può essere vuoto.
+Choose a valid priority.	Wähle eine gültige Priorität.	Elige una prioridad válida.	Choisissez une priorité valide.	Scegli una priorità valida.
+Finish date cannot be before start date.	Das Abschlussdatum darf nicht vor dem Startdatum liegen.	La fecha de finalización no puede ser anterior a la de inicio.	La date de fin ne peut pas précéder la date de début.	La data di fine non può precedere la data di inizio.
+A reminder needs a due date and time.	Eine Erinnerung benötigt ein Fälligkeitsdatum und eine Uhrzeit.	Un recordatorio necesita una fecha y hora de vencimiento.	Un rappel nécessite une date et une heure d’échéance.	Un promemoria richiede una data e un'ora di scadenza.
+The task and column must belong to the same board.	Aufgabe und Spalte müssen zum selben Board gehören.	La tarea y la columna deben pertenecer al mismo tablero.	La tâche et la colonne doivent appartenir au même tableau.	L'attività e la colonna devono appartenere alla stessa bacheca.
+A task cannot change boards.	Eine Aufgabe kann nicht in ein anderes Board verschoben werden.	Una tarea no puede cambiar de tablero.	Une tâche ne peut pas changer de tableau.	Un'attività non può cambiare bacheca.
+An existing task requires its original draft snapshot.	Für eine vorhandene Aufgabe wird der ursprüngliche Entwurf benötigt.	Una tarea existente necesita su borrador original.	Une tâche existante nécessite son brouillon d’origine.	Un'attività esistente richiede la bozza originale.
+Tasks can only move within their board.	Aufgaben können nur innerhalb ihres Boards verschoben werden.	Las tareas solo se pueden mover dentro de su tablero.	Les tâches ne peuvent être déplacées qu’au sein de leur tableau.	Le attività possono essere spostate solo all'interno della propria bacheca.
+This board was deleted. Your draft has been kept.	Dieses Board wurde gelöscht. Dein Entwurf bleibt erhalten.	Este tablero se eliminó. Se ha conservado tu borrador.	Ce tableau a été supprimé. Votre brouillon est conservé.	Questa bacheca è stata eliminata. La bozza è stata conservata.
+This column was deleted. Your draft has been kept.	Diese Spalte wurde gelöscht. Dein Entwurf bleibt erhalten.	Esta columna se eliminó. Se ha conservado tu borrador.	Cette colonne a été supprimée. Votre brouillon est conservé.	Questa colonna è stata eliminata. La bozza è stata conservata.
+This task was deleted. Your draft has been kept.	Diese Aufgabe wurde gelöscht. Dein Entwurf bleibt erhalten.	Esta tarea se eliminó. Se ha conservado tu borrador.	Cette tâche a été supprimée. Votre brouillon est conservé.	Questa attività è stata eliminata. La bozza è stata conservata.
+The task limit cannot be negative.	Das Aufgabenlimit darf nicht negativ sein.	El límite de tareas no puede ser negativo.	La limite de tâches ne peut pas être négative.	Il limite di attività non può essere negativo.
+This board already has a column with that name.	Dieses Board hat bereits eine Spalte mit diesem Namen.	Este tablero ya tiene una columna con ese nombre.	Ce tableau possède déjà une colonne portant ce nom.	Questa bacheca ha già una colonna con questo nome.
+The workspace exceeds the 64 MB safety limit.	Die Datendatei überschreitet die Sicherheitsgrenze von 64 MB.	El archivo de datos supera el límite de seguridad de 64 MB.	Le fichier de données dépasse la limite de sécurité de 64 Mo.	Il file di dati supera il limite di sicurezza di 64 MB.
+Missing workspace property: {0}.	Fehlende Eigenschaft in der Datendatei: {0}.	Falta una propiedad del archivo de datos: {0}.	Propriété manquante dans le fichier de données : {0}.	Proprietà mancante nel file di dati: {0}.
+This workspace uses an unsupported format version. Update the app before opening it.	Diese Datendatei verwendet eine nicht unterstützte Formatversion. Aktualisiere die App, bevor du sie öffnest.	Este archivo de datos usa una versión de formato no compatible. Actualiza la aplicación antes de abrirlo.	Ce fichier de données utilise une version de format non prise en charge. Mettez à jour l’application avant de l’ouvrir.	Questo file di dati usa una versione del formato non supportata. Aggiorna l'app prima di aprirlo.
+The workspace is empty.	Die Datendatei ist leer.	El archivo de datos está vacío.	Le fichier de données est vide.	Il file di dati è vuoto.
+The workspace file is not valid Kanban Tasker JSON.	Die Datendatei enthält kein gültiges Kanban-Tasker-JSON.	El archivo de datos no es un JSON válido de Kanban Tasker.	Le fichier de données n’est pas un JSON Kanban Tasker valide.	Il file di dati non è un JSON valido di Kanban Tasker.
+Duplicate JSON property.	Doppelte JSON-Eigenschaft.	Propiedad JSON duplicada.	Propriété JSON en double.	Proprietà JSON duplicata.
+Invalid workspace header.	Ungültiger Dateikopf.	Cabecera del archivo de datos no válida.	En-tête du fichier de données invalide.	Intestazione del file di dati non valida.
+Missing or duplicate entry ID.	Fehlende oder doppelte Eintrags-ID.	ID de entrada ausente o duplicado.	Identifiant d’entrée manquant ou en double.	ID della voce mancante o duplicato.
+Missing field value.	Fehlender Feldwert.	Falta el valor de un campo.	Valeur de champ manquante.	Valore del campo mancante.
+A board cannot belong to another board.	Ein Board kann nicht zu einem anderen Board gehören.	Un tablero no puede pertenecer a otro tablero.	Un tableau ne peut pas appartenir à un autre tableau.	Una bacheca non può appartenere a un'altra bacheca.
+A column references an unknown board.	Eine Spalte verweist auf ein unbekanntes Board.	Una columna hace referencia a un tablero desconocido.	Une colonne fait référence à un tableau inconnu.	Una colonna fa riferimento a una bacheca sconosciuta.
+Column limits cannot be negative.	Spaltenlimits dürfen nicht negativ sein.	Los límites de las columnas no pueden ser negativos.	Les limites des colonnes ne peuvent pas être négatives.	I limiti delle colonne non possono essere negativi.
+A task references an unknown column or board.	Eine Aufgabe verweist auf eine unbekannte Spalte oder ein unbekanntes Board.	Una tarea hace referencia a una columna o un tablero desconocido.	Une tâche fait référence à une colonne ou à un tableau inconnu.	Un'attività fa riferimento a una colonna o a una bacheca sconosciuta.
+Invalid task fields.	Ungültige Aufgabenfelder.	Campos de tarea no válidos.	Champs de tâche invalides.	Campi dell'attività non validi.
+Invalid change timestamp.	Ungültiger Änderungszeitstempel.	Marca de tiempo de cambio no válida.	Horodatage de modification invalide.	Data e ora della modifica non valide.
+An entry has missing or unsupported fields.	Ein Eintrag enthält fehlende oder nicht unterstützte Felder.	Una entrada tiene campos ausentes o no compatibles.	Une entrée contient des champs manquants ou non pris en charge.	Una voce contiene campi mancanti o non supportati.
+Invalid {0}.	Ungültiges Feld: {0}.	Campo no válido: {0}.	Champ invalide : {0}.	Campo non valido: {0}.
+Invalid item order.	Ungültige Reihenfolge.	Orden de elementos no válido.	Ordre des éléments invalide.	Ordine degli elementi non valido.
+These files belong to different workspaces or format versions.	Diese Dateien gehören zu unterschiedlichen Datenbeständen oder Formatversionen.	Estos archivos pertenecen a espacios de trabajo o versiones de formato distintos.	Ces fichiers appartiennent à des espaces de travail ou à des versions de format différents.	Questi file appartengono ad aree di lavoro o versioni del formato diverse.
+An entry has conflicting immutable identity information.	Ein Eintrag enthält widersprüchliche Identitätsinformationen.	Una entrada tiene datos de identidad inmutables en conflicto.	Une entrée contient des informations d’identité immuables contradictoires.	Una voce contiene informazioni di identità immutabili in conflitto.
+Two different values have the same change identifier.	Zwei unterschiedliche Werte haben dieselbe Änderungskennung.	Dos valores distintos tienen el mismo identificador de cambio.	Deux valeurs différentes portent le même identifiant de modification.	Due valori diversi hanno lo stesso identificatore di modifica.
+This file already contains data. Choose Open or use a new filename.	Diese Datei enthält bereits Daten. Wähle „Öffnen“ oder einen neuen Dateinamen.	Este archivo ya contiene datos. Elige Abrir o usa un nombre de archivo nuevo.	Ce fichier contient déjà des données. Choisissez Ouvrir ou utilisez un nouveau nom de fichier.	Questo file contiene già dati. Scegli Apri o usa un nuovo nome di file.
+Open a data file first.	Öffne zuerst eine Datendatei.	Abre primero un archivo de datos.	Ouvrez d’abord un fichier de données.	Apri prima un file di dati.
+Saved in local recovery; writing the data file…	Lokal zur Wiederherstellung gesichert; Datendatei wird geschrieben…	Guardado en la copia de recuperación local; escribiendo el archivo de datos…	Copie de récupération locale enregistrée ; écriture du fichier de données…	Salvato nella copia di recupero locale; scrittura del file di dati…
+File unavailable; showing the last valid local recovery. {0}	Datei nicht verfügbar; der letzte gültige lokale Wiederherstellungsstand wird angezeigt. {0}	Archivo no disponible; se muestra la última copia de recuperación local válida. {0}	Fichier indisponible ; affichage de la dernière copie de récupération locale valide. {0}	File non disponibile; viene mostrata l'ultima copia di recupero locale valida. {0}
+Saved in local recovery; the data file could not be updated. Retrying automatically. {0}	Lokal zur Wiederherstellung gesichert; die Datendatei konnte nicht aktualisiert werden. Erneuter Versuch erfolgt automatisch. {0}	Guardado en la copia de recuperación local; no se pudo actualizar el archivo de datos. Se reintentará automáticamente. {0}	Copie de récupération locale enregistrée ; le fichier de données n’a pas pu être mis à jour. Nouvelle tentative automatique. {0}	Salvato nella copia di recupero locale; impossibile aggiornare il file di dati. Nuovo tentativo automatico. {0}
+Not saved to the data file: {0}	Nicht in der Datendatei gespeichert: {0}	No se ha guardado en el archivo de datos: {0}	Non enregistré dans le fichier de données : {0}	Non salvato nel file di dati: {0}
+File unavailable; last valid data kept. {0}	Datei nicht verfügbar; letzter gültiger Datenstand bleibt erhalten. {0}	Archivo no disponible; se conservan los últimos datos válidos. {0}	Fichier indisponible ; les dernières données valides sont conservées. {0}	File non disponibile; gli ultimi dati validi sono conservati. {0}
+The file is changing frequently. Changes are kept in local recovery; retrying automatically.	Die Datei wird häufig geändert. Änderungen bleiben im lokalen Wiederherstellungsstand erhalten; erneuter Versuch erfolgt automatisch.	El archivo cambia con frecuencia. Los cambios se conservan en la copia de recuperación local; se reintentará automáticamente.	Le fichier change fréquemment. Les modifications sont conservées dans la copie de récupération locale ; nouvelle tentative automatique.	Il file cambia frequentemente. Le modifiche sono conservate nella copia di recupero locale; nuovo tentativo automatico.
+Choose a data file outside the application's private recovery directory.	Wähle eine Datendatei außerhalb des privaten Wiederherstellungsordners der App.	Elige un archivo de datos fuera de la carpeta privada de recuperación de la aplicación.	Choisissez un fichier de données en dehors du dossier privé de récupération de l’application.	Scegli un file di dati al di fuori della cartella privata di recupero dell'app.
+The update has an invalid four-part version number.	Das Update hat eine ungültige vierteilige Versionsnummer.	La actualización tiene un número de versión de cuatro partes no válido.	La mise à jour a un numéro de version à quatre parties invalide.	L'aggiornamento ha un numero di versione a quattro parti non valido.
+The selected file is not an app package.	Die ausgewählte Datei ist kein App-Paket.	El archivo seleccionado no es un paquete de aplicación.	Le fichier sélectionné n’est pas un package d’application.	Il file selezionato non è un pacchetto dell'app.
+Select a Kanban Tasker Setup.exe or MSIX file.	Wähle eine Kanban-Tasker-Setup.exe oder MSIX-Datei.	Selecciona un archivo Setup.exe o MSIX de Kanban Tasker.	Sélectionnez un fichier Setup.exe ou MSIX de Kanban Tasker.	Seleziona un file Setup.exe o MSIX di Kanban Tasker.
+The selected executable is not a Kanban Tasker installer.	Die ausgewählte Anwendung ist kein Kanban-Tasker-Installer.	El ejecutable seleccionado no es un instalador de Kanban Tasker.	L’exécutable sélectionné n’est pas un programme d’installation de Kanban Tasker.	L'eseguibile selezionato non è un programma di installazione di Kanban Tasker.
+Invalid setup executable.	Ungültige Setup-Datei.	Ejecutable de instalación no válido.	Exécutable d’installation invalide.	Eseguibile di installazione non valido.
+The package belongs to a different app or publisher.	Das Paket gehört zu einer anderen App oder einem anderen Herausgeber.	El paquete pertenece a otra aplicación o editor.	Le package appartient à une autre application ou à un autre éditeur.	Il pacchetto appartiene a un'altra app o a un altro autore.
+This file targets {0}. Select the {1} update for this PC.	Diese Datei ist für {0}. Wähle das {1}-Update für diesen PC.	Este archivo es para {0}. Selecciona la actualización {1} para este PC.	Ce fichier est destiné à {0}. Sélectionnez la mise à jour {1} pour ce PC.	Questo file è per {0}. Seleziona l'aggiornamento {1} per questo PC.
+The update was signed with a different certificate. Use an update from the same publisher as this installation.	Das Update wurde mit einem anderen Zertifikat signiert. Verwende ein Update vom selben Herausgeber wie diese Installation.	La actualización se firmó con otro certificado. Usa una actualización del mismo editor que esta instalación.	La mise à jour a été signée avec un autre certificat. Utilisez une mise à jour du même éditeur que cette installation.	L'aggiornamento è stato firmato con un certificato diverso. Usa un aggiornamento dello stesso autore di questa installazione.
+The package is unsigned.	Das Paket ist nicht signiert.	El paquete no está firmado.	Le package n’est pas signé.	Il pacchetto non è firmato.
+Invalid MSIX signature.	Ungültige MSIX-Signatur.	Firma MSIX no válida.	Signature MSIX invalide.	Firma MSIX non valida.
+The package signing certificate is missing or ambiguous.	Das Paketsignaturzertifikat fehlt oder ist nicht eindeutig.	El certificado de firma del paquete falta o es ambiguo.	Le certificat de signature du package est manquant ou ambigu.	Il certificato di firma del pacchetto è mancante o ambiguo.
+Windows could not verify the update signature (0x{0}). Nothing was started.	Windows konnte die Update-Signatur nicht überprüfen (0x{0}). Es wurde nichts gestartet.	Windows no pudo verificar la firma de la actualización (0x{0}). No se ha iniciado nada.	Windows n’a pas pu vérifier la signature de la mise à jour (0x{0}). Rien n’a été lancé.	Windows non ha potuto verificare la firma dell'aggiornamento (0x{0}). Non è stato avviato nulla.
+Pin to taskbar	An Taskleiste anheften	Anclar a la barra de tareas	Épingler à la barre des tâches	Aggiungi alla barra delle applicazioni
+Kanban Tasker is pinned to your taskbar.	Kanban Tasker ist an deine Taskleiste angeheftet.	Kanban Tasker está anclado a la barra de tareas.	Kanban Tasker est épinglé à votre barre des tâches.	Kanban Tasker è aggiunto alla barra delle applicazioni.
+To pin the app manually, right-click the Kanban Tasker icon on the taskbar and choose Pin to taskbar.	Zum manuellen Anheften klicke mit der rechten Maustaste auf das Kanban-Tasker-Symbol in der Taskleiste und wähle „An Taskleiste anheften“.	Para anclar la aplicación manualmente, haz clic con el botón derecho en el icono de Kanban Tasker en la barra de tareas y elige Anclar a la barra de tareas.	Pour épingler manuellement l’application, faites un clic droit sur l’icône Kanban Tasker dans la barre des tâches et choisissez Épingler à la barre des tâches.	Per aggiungere manualmente l’app, fai clic con il pulsante destro sull’icona di Kanban Tasker nella barra delle applicazioni e scegli Aggiungi alla barra delle applicazioni.
+Keep Kanban Tasker on your taskbar. Windows will ask you to confirm.	Behalte Kanban Tasker in deiner Taskleiste. Windows bittet dich um Bestätigung.	Mantén Kanban Tasker en la barra de tareas. Windows te pedirá confirmación.	Gardez Kanban Tasker dans votre barre des tâches. Windows vous demandera de confirmer.	Mantieni Kanban Tasker nella barra delle applicazioni. Windows ti chiederà conferma.
+Your last save did not complete. Your draft is still here. Select Save to try again.	Der letzte Speicherversuch ist fehlgeschlagen. Dein Entwurf ist noch hier. Klicke auf Speichern, um es erneut zu versuchen.	El último intento de guardar falló. Tu borrador sigue aquí. Selecciona Guardar para volver a intentarlo.	Le dernier enregistrement a échoué. Votre brouillon est toujours ici. Sélectionnez Enregistrer pour réessayer.	L’ultimo salvataggio non è riuscito. La bozza è ancora qui. Seleziona Salva per riprovare.
+Advanced	Erweitert	Avanzado	Avancé	Avanzate
+Enable board groups	Board-Gruppen aktivieren	Activar grupos de tableros	Activer les groupes de tableaux	Attiva gruppi di bacheche
+On	Ein	Activado	Activé	Attivo
+Off	Aus	Desactivado	Désactivé	Disattivo
+Board group	Board-Gruppe	Grupo de tableros	Groupe de tableaux	Gruppo di bacheche
+All boards	Alle Boards	Todos los tableros	Tous les tableaux	Tutte le bacheche
+Ungrouped	Ohne Gruppe	Sin grupo	Sans groupe	Senza gruppo
+No boards in this group	Keine Boards in dieser Gruppe	No hay tableros en este grupo	Aucun tableau dans ce groupe	Nessuna bacheca in questo gruppo
+Create a board here or choose another group.	Erstelle hier ein Board oder wähle eine andere Gruppe.	Crea un tablero aquí o elige otro grupo.	Créez un tableau ici ou choisissez un autre groupe.	Crea una bacheca qui o scegli un altro gruppo.
+Show a group selector beside your boards, for example Work and Personal. This switch applies only to this device; groups are saved in the data file.	Zeigt neben den Boards eine Gruppenauswahl, zum Beispiel Arbeit und Privat. Dieser Schalter gilt nur für dieses Gerät; die Gruppen werden in der Datendatei gespeichert.	Muestra un selector de grupos junto a los tableros, por ejemplo Trabajo y Personal. Esta opción solo se aplica a este dispositivo; los grupos se guardan en el archivo de datos.	Affiche un sélecteur de groupes à côté des tableaux, par exemple Travail et Personnel. Cette option s’applique uniquement à cet appareil ; les groupes sont enregistrés dans le fichier de données.	Mostra un selettore di gruppi accanto alle bacheche, ad esempio Lavoro e Personale. Questa opzione vale solo per questo dispositivo; i gruppi vengono salvati nel file di dati.
+Choose a group	Gruppe auswählen	Elegir un grupo	Choisir un groupe	Scegli un gruppo
+Group name	Gruppenname	Nombre del grupo	Nom du groupe	Nome del gruppo
+Create	Anlegen	Crear	Créer	Crea
+Rename	Umbenennen	Renombrar	Renommer	Rinomina
+Deleting a group keeps its boards and tasks under Ungrouped.	Beim Löschen einer Gruppe bleiben ihre Boards und Aufgaben unter „Ohne Gruppe“ erhalten.	Al eliminar un grupo, sus tableros y tareas se conservan en Sin grupo.	Supprimer un groupe conserve ses tableaux et tâches dans Sans groupe.	Eliminando un gruppo, le sue bacheche e attività restano in Senza gruppo.
+Open a data file to manage groups.	Öffne eine Datendatei, um Gruppen zu verwalten.	Abre un archivo de datos para gestionar grupos.	Ouvrez un fichier de données pour gérer les groupes.	Apri un file di dati per gestire i gruppi.
+Confirm delete	Löschen bestätigen	Confirmar borrado	Confirmer	Conferma
+Click Confirm delete to remove this group. Its boards and tasks will be kept.	Klicke auf „Löschen bestätigen“, um diese Gruppe zu entfernen. Ihre Boards und Aufgaben bleiben erhalten.	Pulsa Confirmar borrado para eliminar este grupo. Sus tableros y tareas se conservarán.	Cliquez sur Confirmer pour supprimer ce groupe. Ses tableaux et tâches seront conservés.	Fai clic su Conferma per eliminare questo gruppo. Le sue bacheche e attività saranno conservate.
+Group name cannot be empty.	Der Gruppenname darf nicht leer sein.	El nombre del grupo no puede estar vacío.	Le nom du groupe ne peut pas être vide.	Il nome del gruppo non può essere vuoto.
+A group with this name already exists.	Eine Gruppe mit diesem Namen existiert bereits.	Ya existe un grupo con este nombre.	Un groupe portant ce nom existe déjà.	Esiste già un gruppo con questo nome.
+This group was deleted. Choose another group.	Diese Gruppe wurde gelöscht. Wähle eine andere Gruppe.	Este grupo se ha eliminado. Elige otro grupo.	Ce groupe a été supprimé. Choisissez un autre groupe.	Questo gruppo è stato eliminato. Scegli un altro gruppo.
+This data file uses the previous format. Create a new data file for this version of Kanban Tasker.	Diese Datendatei verwendet das bisherige Format. Erstelle für diese Version von Kanban Tasker eine neue Datendatei.	Este archivo de datos usa el formato anterior. Crea un archivo de datos nuevo para esta versión de Kanban Tasker.	Ce fichier de données utilise l’ancien format. Créez un nouveau fichier de données pour cette version de Kanban Tasker.	Questo file di dati usa il formato precedente. Crea un nuovo file di dati per questa versione di Kanban Tasker.
+A board references an unknown group.	Ein Board verweist auf eine unbekannte Gruppe.	Un tablero hace referencia a un grupo desconocido.	Un tableau fait référence à un groupe inconnu.	Una bacheca fa riferimento a un gruppo sconosciuto.
+A group cannot belong to a board.	Eine Gruppe kann keinem Board untergeordnet sein.	Un grupo no puede pertenecer a un tablero.	Un groupe ne peut pas appartenir à un tableau.	Un gruppo non può appartenere a una bacheca.
+Use system setting follows your system's light or dark mode automatically.	„Wie System“ folgt automatisch dem hellen oder dunklen Modus deines Systems.	«Según el sistema» sigue automáticamente el modo claro u oscuro del sistema.	« Selon le système » suit automatiquement le mode clair ou sombre du système.	«Come il sistema» segue automaticamente la modalità chiara o scura del sistema.
+New versions are published on the project's releases page.	Neue Versionen erscheinen auf der Release-Seite des Projekts.	Las nuevas versiones se publican en la página de versiones del proyecto.	Les nouvelles versions sont publiées sur la page des versions du projet.	Le nuove versioni vengono pubblicate nella pagina delle release del progetto.
+Open releases page	Release-Seite öffnen	Abrir la página de versiones	Ouvrir la page des versions	Apri la pagina delle release
+The file could not be read.	Die Datei konnte nicht gelesen werden.	No se pudo leer el archivo.	Impossible de lire le fichier.	Impossibile leggere il file.
+The file could not be written.	Die Datei konnte nicht geschrieben werden.	No se pudo escribir el archivo.	Impossible d’écrire le fichier.	Impossibile scrivere il file.
+The file no longer exists or is not available.	Die Datei existiert nicht mehr oder ist nicht verfügbar.	El archivo ya no existe o no está disponible.	Le fichier n’existe plus ou n’est pas disponible.	Il file non esiste più o non è disponibile.
+The settings could not be saved.	Die Einstellungen konnten nicht gespeichert werden.	No se pudo guardar la configuración.	Impossible d’enregistrer les paramètres.	Impossibile salvare le impostazioni.
+The reminder could not be shown. Check your system's notification settings.	Die Erinnerung konnte nicht angezeigt werden. Prüfe die Benachrichtigungseinstellungen deines Systems.	No se pudo mostrar el recordatorio. Comprueba la configuración de notificaciones del sistema.	Impossible d’afficher le rappel. Vérifiez les paramètres de notification du système.	Impossibile mostrare il promemoria. Controlla le impostazioni di notifica del sistema.
+Reminders appear while the app is open. Those due while it was closed appear at the next start.	Erinnerungen erscheinen, solange die App geöffnet ist. Was fällig wurde, während sie geschlossen war, erscheint beim nächsten Start.	Los recordatorios aparecen mientras la app está abierta. Los que vencieron con la app cerrada aparecen al iniciarla de nuevo.	Les rappels s’affichent tant que l’application est ouverte. Ceux arrivés à échéance pendant sa fermeture s’affichent au prochain démarrage.	I promemoria compaiono mentre l’app è aperta. Quelli scaduti ad app chiusa compaiono al prossimo avvio.
+hour	Stunde	hora	heure	ora
+minute	Minute	minuto	minute	minuto
+Apply	Übernehmen	Aplicar	Appliquer	Applica
+Clear	Leeren	Borrar	Effacer	Cancella

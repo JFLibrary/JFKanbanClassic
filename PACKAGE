@@ -1,0 +1,17 @@
+# cargo jflib package: the setup (Windows), .deb, RPM, AppImage, Flatpak (Linux), .dmg (macOS) and
+# the Android manifest of Kanban Tasker SoloSync
+display=Kanban Tasker SoloSync
+version=0.1.0
+publisher=Jakob Freund
+license=MIT
+summary=Personal kanban boards in one local file
+description=A pragmatic kanban app for your own projects: organise tasks in columns, keep track of due dates and take your boards between devices in one local JSON file. No account required.
+generic=Kanban board
+categories=Office;ProjectManagement;
+deb_name=kanban-tasker
+app_id=org.jfreund.KanbanTasker
+homepage=https://kanban.jfreund.org
+flatpak_runtime=org.freedesktop.Platform//26.08
+styles=winui
+default_win=winui
+default_linux=winui
