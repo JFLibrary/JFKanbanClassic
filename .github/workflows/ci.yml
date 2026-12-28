@@ -53,7 +53,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - name: Unit tests
-        run: cargo test --locked --lib
+        run: cargo test --locked --lib --features jflib/std
       - name: Window tests
         run: |
           mkdir -p build/test

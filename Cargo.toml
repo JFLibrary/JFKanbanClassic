@@ -26,15 +26,13 @@ path = "src/main.rs"
 test = false
 bench = false
 
+# (the unit tests need std: cargo test --lib --features jflib/std.  Not as a dev-dependency:
+# cargo jflib package would take the app for one with std and make no package for another system)
 [dependencies]
 jflib = "0.2.2"
 
 [build-dependencies]
 jflib-build = "0.2.2"
-
-# cargo test --lib: the test harness needs std
-[dev-dependencies]
-jflib = { version = "0.2.2", features = ["std"] }
 
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = [

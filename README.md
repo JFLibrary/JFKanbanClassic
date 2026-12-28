@@ -75,8 +75,8 @@ cargo jflib android              # an APK (needs the Android SDK and NDK)
 ### Tests
 
 ```sh
-cargo test --lib                 # the data model, the store, languages
-cargo jflib test                 # the window: every tests/*.uis
+cargo test --lib --features jflib/std    # the data model, the store, languages
+cargo jflib test                         # the window: every tests/*.uis
 ```
 
 `src/lib.rs` names the modules; the data model in `src/core` knows no UI.
