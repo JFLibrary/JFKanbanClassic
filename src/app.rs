@@ -169,8 +169,12 @@ pub struct Kanban {
     quit: bool,
 }
 
-/// the settings folder: --config DIR, else the app's own
+/// the settings folder: --config DIR, else the app's own (--demo: one in memory)
 fn profile() -> String {
+    if plat::args().iter().any(|a| a == "--demo") {
+        crate::demo::prepare();
+        return crate::demo::DIR.into();
+    }
     if let Some(d) = plat::arg_value("--config") {
         return crate::store::full_path(&d);
     }
@@ -406,8 +410,14 @@ impl Kanban {
         if let (true, Some(d)) = (self.editor.open, self.snap.doc.clone()) {
             self.editor.refresh(&d);
         }
-        if let Some(d) = self.snap.doc.clone() {
-            self.reminders.update(ui, &d, &self.zone, &mut self.prefs.reminded);
+        self.remind(ui);
+    }
+
+    fn remind(&mut self, ui: &mut Ui) {
+        let Some(d) = self.snap.doc.clone() else { return };
+        let ok = self.reminders.update(ui, &d, &self.zone, &mut self.prefs.reminded);
+        if !ok && self.bar.is_none() {
+            self.error("The reminder could not be shown. Check your system's notification settings.");
         }
     }
 
@@ -865,14 +875,13 @@ const TIMER_BUSY: u32 = 12;
 impl App for Kanban {
     fn init(&mut self, ui: &mut Ui) -> bool {
         self.theme(ui);
+        if let Some(f) = plat::arg_value("--open") {
+            self.prefs.file = Some(crate::store::full_path(&f));
+        }
         self.save_prefs();
-        let file = plat::arg_value("--open").or_else(|| self.prefs.file.clone());
-        if let Some(f) = file {
-            let f = crate::store::full_path(&f);
-            self.prefs.file = Some(f.clone());
-            self.file(ui, Then::Started, f, false);
-        } else {
-            self.started = true;
+        match self.prefs.file.clone() {
+            Some(f) => self.file(ui, Then::Started, f, false),
+            None => self.started = true,
         }
         if !ui.headless() {
             crate::store::monitor(self.store.clone());
@@ -927,11 +936,7 @@ impl App for Kanban {
             }
             UIC_TIMER => match arg {
                 TIMER_DRAG => self.drag_tick(ui),
-                TIMER_REMIND => {
-                    if let Some(d) = self.snap.doc.clone() {
-                        self.reminders.update(ui, &d, &self.zone, &mut self.prefs.reminded);
-                    }
-                }
+                TIMER_REMIND => self.remind(ui),
                 TIMER_TIP | TIMER_BUSY => ui.invalidate(),
                 _ => return false,
             },
@@ -951,9 +956,7 @@ impl App for Kanban {
                     })
                     .detach();
                 }
-                if let Some(d) = self.snap.doc.clone() {
-                    self.reminders.update(ui, &d, &self.zone, &mut self.prefs.reminded);
-                }
+                self.remind(ui);
             }
             UIC_NOTE => {
                 ui.bring_to_front();

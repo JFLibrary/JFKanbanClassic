@@ -8,6 +8,7 @@ use jflib::ui::{Shared, Ui, consts::*};
 
 use crate::app::{Do, Kanban, Then, VERSION, error_line};
 use crate::core::{Document, Guid, view};
+use crate::dialogs::field_keys;
 use crate::fields::{combo, heading, labelled, paragraph};
 use crate::lang::{self, LANGUAGES, t, tf};
 use crate::palette::{THEMES, normalize};
@@ -82,6 +83,7 @@ fn left(ui: &mut Ui) {
 
 impl Kanban {
     pub fn settings_ui(&mut self, ui: &mut Ui, id: u32, open: &Shared<i32>, s: &mut Settings) {
+        let (_, esc) = field_keys(ui, &[ID_NAME], &[]); // (Enter in the name of a group closes nothing)
         if ui.dialog_begin(id, t("Settings"), open) {
             let (w, h) = ui.client_size();
             let (w, h) = (460.min(ui.px2dip(w) - 24 - 48).max(240), (ui.px2dip(h) - 240).clamp(240, 520));
@@ -101,9 +103,10 @@ impl Kanban {
             ui.box_end();
             ui.scroll_end();
             ui.box_end();
-            // (Enter in the name of a group is not "Close")
-            if ui.dialog_buttons(Some(t("Close")), None, None) == DLG_PRIMARY && ui.focused() == ID_NAME {
-                open.set(1);
+            ui.dialog_buttons(Some(t("Close")), None, None);
+            if esc {
+                open.set(0);
+                ui.repass();
             }
         }
         ui.dialog_end();

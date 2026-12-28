@@ -11,8 +11,8 @@
 //   editor      the task editor beside the board
 //   dialogs, settings, calendar, fields, reminders, lang, palette, prefs
 //
-// Command line: --config DIR (another folder for the settings), --open FILE, and JFLib's own
-// (--theme, --scale, --shot, --script ..).
+// Command line: --config DIR (another folder for the settings), --open FILE, --demo (example data
+// in memory), and JFLib's own (--theme, --scale, --shot, --script ..).
 #![cfg_attr(not(test), no_std)]
 #![deny(unsafe_code)]
 
@@ -22,6 +22,7 @@ mod app;
 mod board;
 mod calendar;
 mod core;
+mod demo;
 mod dialogs;
 mod editor;
 mod fields;

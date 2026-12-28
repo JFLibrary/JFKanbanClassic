@@ -189,7 +189,7 @@ mod tests {
         }
         // every text the sources use is in it, and nothing else
         let mut used = Vec::new();
-        for f in ["app", "board", "calendar", "dialogs", "editor", "fields", "reminders", "settings", "store", "core/doc", "core/edit", "core/merge", "core/text"] {
+        for f in ["app", "board", "calendar", "dialogs", "editor", "fields", "palette", "reminders", "settings", "store", "core/doc", "core/edit", "core/merge", "core/text"] {
             let s = std::fs::read_to_string(alloc::format!("{}/src/{f}.rs", env!("CARGO_MANIFEST_DIR"))).unwrap();
             // (the tests at the end of a file have texts of their own)
             let s = s.split("#[cfg(test)]").next().unwrap().replace("\\\"", "\u{1}");

@@ -282,7 +282,7 @@ impl Kanban {
 
     fn tags(&mut self, ui: &mut Ui, e: &mut TaskEditor) {
         labelled(ui, t("Tags"));
-        let enter = ui.focused() == ID_TAG && ui.key_peek(VK_RETURN);
+        let enter = ui.focused() == ID_TAG && ui.capture_shortcut(VK_RETURN, 0);
         let ev = ui.textbox(ID_TAG, Some(t("Type a tag and press Enter")), &mut e.tag, 1024);
         let field = ui.last_rect();
         let like = match &self.snap.doc {
@@ -318,7 +318,6 @@ impl Kanban {
         let mut gone = None;
         for (k, s) in e.data.tags.iter().enumerate() {
             let label = format!("{}  ×", crate::fields::fit(ui, TS_BODY, s, ui.dp(260)));
-            ui.next_flags(ST_NOFOCUS * 0);
             if ui.button(ID_TAGS + k as u32, &label) & EV_ACT != 0 {
                 gone = Some(k);
             }

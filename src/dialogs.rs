@@ -5,7 +5,7 @@ use alloc::format;
 use alloc::string::String;
 use alloc::vec::Vec;
 
-use jflib::ui::{Shared, Ui, consts::*};
+use jflib::ui::{Shared, Ui, consts::*, keys::*};
 
 use crate::app::{Do, Kanban, Then, error_line};
 use crate::calendar::{self, Month};
@@ -104,6 +104,18 @@ impl Dialog {
 
 /// a dialog's content is at least this wide (DIP)
 const FORM_W: i32 = 320;
+
+/// Enter and Esc of a dialog while the keyboard is in one of its text fields, which would keep
+/// them: (Enter in a field of one line, Esc)
+pub fn field_keys(ui: &mut Ui, one_line: &[u32], more: &[u32]) -> (bool, bool) {
+    let f = ui.focused();
+    let one = one_line.contains(&f);
+    if ui.popup_count() != 0 || !(one || more.contains(&f)) {
+        return (false, false);
+    }
+    // (capture_shortcut: a focused text box reserves these keys against ui.key)
+    (one && ui.capture_shortcut(VK_RETURN, 0), ui.capture_shortcut(VK_ESCAPE, 0))
+}
 
 impl Kanban {
     fn show(&mut self, d: Dialog) {
@@ -239,6 +251,7 @@ impl Kanban {
     }
 
     fn board_form(&mut self, ui: &mut Ui, id: u32, open: &Shared<i32>, f: &mut BoardForm) {
+        let (enter, esc) = field_keys(ui, &[ID_NAME], &[ID_NOTES]);
         if ui.dialog_begin(id, if f.id.is_none() { t("New board") } else { t("Edit board") }, open) {
             ui.next_size(FORM_W, 0);
             ui.box_begin(0, BOX_V, 14);
@@ -264,7 +277,11 @@ impl Kanban {
             if core::mem::take(&mut f.focus) {
                 ui.focus(ID_NAME);
             }
-            if ui.dialog_buttons(Some(t("Save")), None, Some(t("Cancel"))) == DLG_PRIMARY {
+            let r = ui.dialog_buttons(Some(t("Save")), None, Some(t("Cancel")));
+            if esc {
+                open.set(0);
+                ui.repass();
+            } else if r == DLG_PRIMARY || enter {
                 open.set(1); // until it is stored
                 f.error.clear();
                 let (name, notes, old, group, id) = (f.name.clone(), f.notes.clone(), f.old.clone(), f.group, f.id);
@@ -289,6 +306,7 @@ impl Kanban {
     }
 
     fn column_form(&mut self, ui: &mut Ui, id: u32, open: &Shared<i32>, f: &mut ColumnForm) {
+        let (enter, esc) = field_keys(ui, &[ID_NAME, ID_LIMIT], &[]);
         if ui.dialog_begin(id, if f.id.is_none() { t("New column") } else { t("Edit column") }, open) {
             ui.next_size(FORM_W, 0);
             ui.box_begin(0, BOX_V, 14);
@@ -306,7 +324,11 @@ impl Kanban {
             // (a number still being typed counts)
             let mut limit = f.limit;
             let whole = !ui.nb_live(ID_LIMIT, &mut limit) || limit >= 0;
-            if ui.dialog_buttons(Some(t("Save")), None, Some(t("Cancel"))) == DLG_PRIMARY {
+            let r = ui.dialog_buttons(Some(t("Save")), None, Some(t("Cancel")));
+            if esc {
+                open.set(0);
+                ui.repass();
+            } else if r == DLG_PRIMARY || enter {
                 open.set(1);
                 f.error.clear();
                 let (name, old, id, board) = (f.name.clone(), f.old.clone(), f.id, f.board);

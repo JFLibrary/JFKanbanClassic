@@ -1,0 +1,98 @@
+#!args --demo --size 1404x853 --anim off
+# language, theme and board groups apply at once
+sync
+wait 50
+click "Settings"
+wait 50
+click tab:"Appearance"
+wait 30
+click #524
+wait 30
+click listitem:"Deutsch"
+wait 50
+expect dialog:"Einstellungen" exists
+expect "Neues Board" exists
+expect text:"Fällig am 22.09.2026" missing
+click #525
+wait 30
+click listitem:"Dunkelblau"
+wait 50
+expect token bg #193348
+click #524
+wait 30
+click listitem:"English"
+wait 50
+click #525
+wait 30
+click listitem:"Light blue"
+wait 50
+expect token bg #DCEBF6
+click #525
+wait 30
+click listitem:"Dark"
+wait 50
+expect token bg #202020
+
+click tab:"Advanced"
+wait 30
+expect #110 missing
+click #526
+wait 50
+expect #110 exists
+click #528
+type "Work"
+click "Create"
+sync
+wait 50
+expect combo:"Work" exists
+click "Create"
+sync
+wait 50
+expect text:"A group with this name already exists." exists
+click #528
+key ctrl+a
+type "Office"
+click "Rename"
+sync
+wait 50
+expect combo:"Office" exists
+shot build/test/groups.png
+click "Close"
+wait 50
+expect pixel 5 100 #202020
+
+# a board made while a group is selected belongs to it
+click #110
+wait 30
+click listitem:"Office"
+wait 50
+expect heading:"No boards in this group" exists
+click #132
+wait 50
+type "Taxes"
+key enter
+sync
+wait 50
+expect combo:"Taxes" exists
+click #110
+wait 30
+click listitem:"Ungrouped"
+wait 50
+expect combo:"Studio refresh" exists
+
+# deleting the group keeps the board
+click "Settings"
+wait 50
+click tab:"Advanced"
+wait 30
+click button:"Delete"
+wait 30
+click "Confirm delete"
+sync
+wait 50
+click "Close"
+wait 50
+click #111
+wait 30
+expect listitem:"Taxes" exists
+expect_nowarn

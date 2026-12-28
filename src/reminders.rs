@@ -42,14 +42,15 @@ fn due(d: &Document, zone: &Zone, from: i64, to: i64) -> (Vec<(i64, i64, TaskDat
 }
 
 impl Reminders {
-    /// shows what is due and waits for the next
-    pub fn update(&mut self, ui: &mut Ui, d: &Document, zone: &Zone, until: &mut i64) {
+    /// shows what is due and waits for the next -> false: the system showed one not
+    pub fn update(&mut self, ui: &mut Ui, d: &Document, zone: &Zone, until: &mut i64) -> bool {
         let now = now_ms();
         if *until == 0 || *until > now + WAIT_MS {
             *until = now; // the first start, or the clock was set back
         }
         let (list, next) = due(d, zone, (*until).max(now - OLD_MS), now);
         let skip = list.len().saturating_sub(MANY);
+        let mut ok = true;
         for (_, due, t) in &list[skip..] {
             let mut body = lines_of(&t.description);
             if !body.trim().is_empty() {
@@ -59,12 +60,15 @@ impl Reminders {
             let note = ui.notify(&t.title, &body, None);
             if note != 0 {
                 self.shown.push((note, t.id));
+            } else {
+                ok = false;
             }
         }
         *until = now;
         if let Some(at) = next {
             ui.timer(TIMER_REMIND, (at - now + 200).clamp(200, WAIT_MS) as u32);
         }
+        ok
     }
 
     /// the task of a notification that was clicked

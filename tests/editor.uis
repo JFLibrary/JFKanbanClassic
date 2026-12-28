@@ -1,0 +1,99 @@
+#!args --demo --size 1404x853 --anim off
+# the task editor: a new task with every field, validation, a draft that is not lost silently
+sync
+wait 50
+click "New task in Backlog"
+wait 50
+expect heading:"New task" exists
+expect #202 focused
+expect "Delete" missing
+click "Save"
+sync
+wait 50
+expect text:"Task title cannot be empty." exists
+expect text:"Your last save did not complete. Your draft is still here. Select Save to try again." exists
+click #202
+type "A new & \"quoted\" task"
+click #203
+type "First line\nsecond line"
+wheel #203 -120
+wait 30
+click #206
+type "gar"
+key enter
+type "des"
+wait 20
+expect menuitem:"design" exists
+click menuitem:"design"
+wait 20
+expect button:"gar  ×" exists
+expect button:"design  ×" exists
+click button:"gar  ×"
+wait 20
+expect button:"gar  ×" missing
+
+# priority by keyboard: Low -> High
+click #205
+wait 20
+click listitem:"High"
+wait 20
+
+# the due day and time from their flyouts
+wheel #204 -840
+wait 50
+expect combo:"Due date: Choose a date" exists
+click #2000
+wait 30
+shot build/test/date.png
+click #2021
+wait 30
+expect combo:"Due date: Choose a date" missing
+click #2900
+wait 50
+shot build/test/time.png
+click button:"Apply"
+wait 30
+expect combo:"Due time" missing
+shot build/test/editor.png
+expect_nowarn
+click "Save"
+sync
+wait 50
+expect heading:"New task" missing
+expect listitem:"A new & \"quoted\" task, High priority" exists
+
+# another card while a draft is open: a question first
+click listitem:"Find a desk lamp, Low priority"
+wait 50
+expect heading:"Edit task" exists
+click #202
+key end
+type "!"
+click listitem:"Order shelves, High priority"
+wait 50
+expect dialog:"Discard task draft?" exists
+click "Cancel"
+wait 50
+expect #202 value *
+click listitem:"Order shelves, High priority"
+wait 50
+click "Discard"
+wait 50
+expect heading:"Edit task" exists
+click "Cancel"
+wait 50
+expect heading:"Edit task" missing
+expect listitem:"Find a desk lamp, Low priority" exists
+
+# the form deletes its task
+click listitem:"Order shelves, High priority"
+wait 50
+click #212
+wait 50
+expect dialog:"Delete task?" exists
+click button:"Delete"
+sync
+wait 50
+expect heading:"Edit task" missing
+expect listitem:"Order shelves, High priority" missing
+expect_nowarn
