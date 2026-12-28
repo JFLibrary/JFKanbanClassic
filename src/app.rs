@@ -20,7 +20,7 @@ use jflib::plat::task::{Task, spawn_blocking};
 use jflib::ui::{App, AppDesc, Mi, Shared, Ui, consts::*, keys::*};
 
 use crate::board::{Drag, TIMER_DRAG, View};
-use crate::core::{Document, Editor, Entity, Error, Guid, Result, edit::place, view};
+use crate::core::{Document, Editor, Entity, Error, Guid, Result, edit::{DATES_CHANGED, place}, view};
 use crate::dialogs::Dialog;
 use crate::editor::TaskEditor;
 use crate::fields::{self, LongTip, TIMER_TIP, combo, fit, line_h, notice, paragraph, wrap};
@@ -316,6 +316,9 @@ impl Kanban {
         match (b.then, r) {
             (Then::SaveTask, Err(e)) => {
                 self.editor.save_failed = true;
+                if let (true, Some(d)) = (e.msg == DATES_CHANGED, self.store.snapshot().doc) {
+                    self.editor.rebase(&d, &self.zone);
+                }
                 self.error(&e.msg);
             }
             // (a dialog closed meanwhile cannot show it)

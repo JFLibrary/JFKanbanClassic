@@ -284,6 +284,39 @@ fn opt<T>(v: &Value, f: impl FnOnce(&Value) -> Option<T>) -> Option<Option<T>> {
 }
 
 impl TaskData {
+    /// these values where they differ from `original`, elsewhere those of `now`: what a save
+    /// leaves when the task changed since its form was opened
+    pub fn over(&self, original: &TaskData, now: &TaskData) -> TaskData {
+        fn pick<T: Clone + PartialEq>(mine: &T, original: &T, now: &T) -> T {
+            if mine != original { mine.clone() } else { now.clone() }
+        }
+        TaskData {
+            id: now.id,
+            board: now.board,
+            created: now.created,
+            column: pick(&self.column, &original.column, &now.column),
+            title: pick(&self.title, &original.title, &now.title),
+            description: pick(&self.description, &original.description, &now.description),
+            priority: pick(&self.priority, &original.priority, &now.priority),
+            tags: pick(&self.tags, &original.tags, &now.tags),
+            due: pick(&self.due, &original.due, &now.due),
+            time: pick(&self.time, &original.time, &now.time),
+            start: pick(&self.start, &original.start, &now.start),
+            finish: pick(&self.finish, &original.finish, &now.finish),
+            reminder: pick(&self.reminder, &original.reminder, &now.reminder),
+        }
+    }
+
+    /// the task does not end before it starts
+    pub fn span_fits(&self) -> bool {
+        !matches!((self.start, self.finish), (Some(s), Some(f)) if f < s)
+    }
+
+    /// a reminder has a time to count from
+    pub fn reminder_fits(&self) -> bool {
+        self.reminder.is_none() || self.due.is_some() && self.time.is_some()
+    }
+
     /// the values of a task; None when one has the wrong type
     pub fn read(e: &Entity) -> Option<TaskData> {
         let date = |f: &str| opt(e.get(f), |v| v.as_str().and_then(Date::parse));

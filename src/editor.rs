@@ -86,8 +86,6 @@ impl TaskEditor {
         *self = TaskEditor {
             open: true,
             board,
-            priority: PRIORITIES.iter().position(|p| *p == data.priority).unwrap_or(0) as i32,
-            reminder: REMINDERS.iter().position(|r| r.0 == data.reminder).unwrap_or(0) as i32,
             initial: data.clone(),
             data,
             original,
@@ -95,10 +93,31 @@ impl TaskEditor {
             collapsed: self.collapsed,
             ..TaskEditor::default()
         };
+        self.lists();
         self.labels(zone);
         self.refresh(d);
         ui.scroll_to(ID_SCROLL, -1, 0);
         ui.invalidate();
+    }
+
+    // the rows of the lists that belong to the data
+    fn lists(&mut self) {
+        self.priority = PRIORITIES.iter().position(|p| *p == self.data.priority).unwrap_or(0) as i32;
+        self.reminder = REMINDERS.iter().position(|r| r.0 == self.data.reminder).unwrap_or(0) as i32;
+    }
+
+    /// the task changed elsewhere and the draft does not fit it: fields that were not touched show
+    /// what the task has now, the others keep the draft
+    pub fn rebase(&mut self, d: &Document, zone: &Zone) {
+        if self.original.is_none() {
+            return;
+        }
+        let Some(now) = view::task(d, self.data.id).map(TaskData::of) else { return };
+        let form = shown(&now);
+        self.data = self.data.over(&self.initial, &form);
+        (self.initial, self.original) = (form, Some(now));
+        self.lists();
+        self.labels(zone);
     }
 
     /// the texts about when the task was made, in the language of now
@@ -428,6 +447,38 @@ mod tests {
         assert_eq!(e.result().0.description, "a\rb");
         e.data.description.push('c');
         assert_eq!(e.result().0.description, "a\nbc");
+    }
+
+    #[test]
+    fn a_draft_that_does_not_fit_takes_over_what_changed_elsewhere() {
+        use crate::core::{Clock, Date, Editor, Time, edit::DATES_CHANGED};
+        let mut d = Document::new();
+        let mut clock = Clock::new(Guid::of(1));
+        let mut act = |d: &mut Document, data: &TaskData, original: Option<&TaskData>| Editor::new(d, &mut clock).save_task(data, original);
+        let mut c = Clock::new(Guid::of(2));
+        let b = Editor::new(&mut d, &mut c).create_board("B", "", None).unwrap();
+        let column = view::columns(&d, b)[0].id;
+        let new = TaskData { board: b, column, title: "T".into(), due: Some(Date::new(2027, 2, 3)), time: Some(Time::new(9, 30)), ..TaskData::default() };
+        let id = act(&mut d, &new, None).unwrap();
+        let o = TaskData::of(d.task(id).unwrap());
+        let mut e = TaskEditor { open: true, data: shown(&o), initial: shown(&o), original: Some(o.clone()), ..TaskEditor::default() };
+
+        // elsewhere: no due date, another title; here: a reminder, a description
+        act(&mut d, &TaskData { title: "Remote".into(), due: None, ..o.clone() }, Some(&o)).unwrap();
+        (e.data.reminder, e.data.description) = (Some(15), "Mine".into());
+        let (data, original) = e.result();
+        assert_eq!(act(&mut d, &data, original.as_ref()).unwrap_err().msg, DATES_CHANGED);
+        e.rebase(&d, &Zone::utc());
+        assert_eq!((e.data.title.as_str(), e.data.due, e.data.time), ("Remote", None, o.time));
+        assert_eq!((e.data.reminder, e.data.description.as_str(), REMINDERS[e.reminder as usize].0), (Some(15), "Mine", Some(15)));
+        assert!(e.changed());
+
+        // the day it had before counts now
+        e.data.due = o.due;
+        let (data, original) = e.result();
+        act(&mut d, &data, original.as_ref()).unwrap();
+        let t = TaskData::of(d.task(id).unwrap());
+        assert_eq!((t.title.as_str(), t.description.as_str(), t.due, t.reminder), ("Remote", "Mine", o.due, Some(15)));
     }
 
     #[test]

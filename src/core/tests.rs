@@ -1,7 +1,7 @@
 // The tests of the .NET edition's core (MergeTests, GroupTests), and the byte format of the file.
 
 use super::doc::{Clock, json_text};
-use super::edit::place;
+use super::edit::{DATES_CHANGED, place};
 use jflib::formats::json::Value;
 use super::*;
 use crate::core::merge::merge;
@@ -79,6 +79,43 @@ fn a_field_that_was_not_edited_is_not_tidied_over_a_remote_edit() {
     assert_eq!((t.title.as_str(), t.description.as_str(), t.tags.join("|").as_str()), ("Remote", "Local", "remote"));
     let c = view::columns(&d, board)[0];
     assert_eq!((c.name(), c.limit()), ("Remote", 5));
+}
+
+#[test]
+fn dates_have_to_fit_what_another_device_changed() {
+    let (mut d, _, _, id) = example();
+    let first = TaskData::of(&d.tasks[0]);
+    let day = |n| Some(Date::new(2027, 2, n));
+    let o = TaskData { due: day(9), time: Some(Time::new(9, 30)), start: day(20), finish: day(25), ..first.clone() };
+    edit(&mut d, 1, 1000, |e| e.save_task(&o, Some(&first))).unwrap();
+    let remote = TaskData { due: None, time: None, start: day(24), ..o.clone() };
+    edit(&mut d, 2, 2000, |e| e.save_task(&remote, Some(&o))).unwrap();
+    let before = d.clone();
+    let mut save = |new: TaskData| edit(&mut d, 1, 3000, |e| e.save_task(&new, Some(&o)));
+    // a reminder without its due time, an end before the start: nothing is written
+    for new in [TaskData { reminder: Some(15), ..o.clone() }, TaskData { finish: day(22), ..o.clone() }] {
+        let e = save(new).unwrap_err();
+        assert_eq!((e.input, e.msg.as_str()), (true, DATES_CHANGED));
+    }
+    // what fits is saved
+    save(TaskData { title: "Edited".into(), finish: day(26), ..o.clone() }).unwrap();
+    let t = TaskData::of(d.task(id).unwrap());
+    assert_eq!((t.title.as_str(), t.due, t.start, t.finish), ("Edited", None, day(24), day(26)));
+    assert_ne!(d, before);
+
+    // two devices that saved without each other can still leave a contradiction; it does not stop
+    // a form that has no part in it
+    let (mut a, mut b) = (before.clone(), before);
+    let now = TaskData::of(&a.tasks[0]);
+    let due = TaskData { due: day(9), time: Some(Time::new(9, 30)), ..now.clone() };
+    edit(&mut a, 1, 3000, |e| e.save_task(&due, Some(&now))).unwrap();
+    edit(&mut a, 1, 3000, |e| e.save_task(&TaskData { reminder: Some(15), ..due.clone() }, Some(&due))).unwrap();
+    edit(&mut b, 2, 4000, |e| e.save_task(&due, Some(&now))).unwrap();
+    edit(&mut b, 2, 9000, |e| e.save_task(&now, Some(&due))).unwrap();
+    let mut m = merge(&a, &b).unwrap();
+    assert!(!TaskData::of(&m.tasks[0]).reminder_fits());
+    edit(&mut m, 1, 9000, |e| e.save_task(&TaskData { title: "Edited".into(), ..due.clone() }, Some(&due))).unwrap();
+    assert_eq!(titles(&m), ["Edited"]);
 }
 
 #[test]

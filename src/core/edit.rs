@@ -48,6 +48,9 @@ fn ids(v: &[&Entity]) -> Vec<Guid> {
     v.iter().map(|e| e.id).collect()
 }
 
+/// save_task: the form is right, but not together with what another device changed
+pub const DATES_CHANGED: &str = "This task changed on another device, and its dates no longer fit together. The form now shows the current values. Check the dates and save again.";
+
 /// a text was changed in its form: neither the text itself nor the blanks around it, which are cut
 /// off, count when it is as it was (a file may hold a name with blanks)
 fn edited(now: &str, old: &str) -> bool {
@@ -209,10 +212,10 @@ impl<'a> Editor<'a> {
         if !is_priority(&data.priority) {
             return Err(Error::input("Choose a valid priority."));
         }
-        if matches!((data.start, data.finish), (Some(s), Some(f)) if f < s) {
+        if !data.span_fits() {
             return Err(Error::input("Finish date cannot be before start date."));
         }
-        if data.reminder.is_some() && (data.due.is_none() || data.time.is_none()) {
+        if !data.reminder_fits() {
             return Err(Error::input("A reminder needs a due date and time."));
         }
         let new = data.id.is_empty();
@@ -230,6 +233,16 @@ impl<'a> Editor<'a> {
         }
         if !new && original.is_none() {
             return Err(Error::input("An existing task requires its original draft snapshot."));
+        }
+        // dates changed here have to fit those another device changed meanwhile (the .NET edition
+        // looks at the form alone; a contradiction this form has no part in does not stop it)
+        if let (Some(t), Some(o)) = (&task, original) {
+            let after = data.over(o, &TaskData::of(t));
+            let span = (data.start, data.finish) != (o.start, o.finish);
+            let reminder = (data.due, data.time, data.reminder) != (o.due, o.time, o.reminder);
+            if span && !after.span_fits() || reminder && !after.reminder_fits() {
+                return Err(Error::input(DATES_CHANGED));
+            }
         }
         let mut t = match task {
             Some(t) => t,

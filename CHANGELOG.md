@@ -18,6 +18,8 @@ The first version of Kanban Tasker SoloSync written in Rust with [JFLib](https:/
 ### Changed against the .NET edition
 
 - Reminders ring while the app is open and catch up at the next start, instead of being scheduled in Windows.
+- Dates that were changed here have to fit those another device changed meanwhile (a reminder needs its due
+  time, a task does not end before it starts). Otherwise the form takes over the current values and asks again.
 - *App updates* opens the releases page; the Microsoft Store, the update from a file and the offer to pin the
   app to the taskbar are gone.
 - The first start takes the system's language when the app speaks it.
