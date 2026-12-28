@@ -82,9 +82,7 @@ impl TaskEditor {
     /// a new task of a column, or an existing one
     pub fn start(&mut self, ui: &mut Ui, d: &Document, board: Guid, column: Guid, task: Option<&Entity>, zone: &Zone) {
         let original = task.map(TaskData::of);
-        let mut data = original.clone().unwrap_or(TaskData { board, column, ..TaskData::default() });
-        data.title = lines_of(&data.title);
-        data.description = lines_of(&data.description);
+        let data = shown(original.as_ref().unwrap_or(&TaskData { board, column, ..TaskData::default() }));
         *self = TaskEditor {
             open: true,
             board,
@@ -175,6 +173,16 @@ impl TaskEditor {
     }
 }
 
+// a title as the form shows it: one line of text, however long
+fn one_line(s: &str) -> String {
+    lines_of(s).replace('\n', " ")
+}
+
+// a task as the form shows it before anything is changed
+fn shown(t: &TaskData) -> TaskData {
+    TaskData { title: one_line(&t.title), description: lines_of(&t.description), ..t.clone() }
+}
+
 // a text box as high as its text, at least `min` DIP
 fn growing(ui: &mut Ui, id: u32, s: &mut String, min: i32) -> u32 {
     let (w, _) = ui.avail_width(ui.dp(300));
@@ -204,7 +212,15 @@ impl Kanban {
         ui.box_begin(0, BOX_H, 0);
         ui.next_size(-1, 0);
         ui.box_begin(0, BOX_V, 14);
+        // while the draft is saved: what is typed now would be lost with the form
+        let locked = self.saving(false);
+        if locked {
+            ui.disabled_push();
+        }
         self.form(ui, &mut e);
+        if locked {
+            ui.disabled_pop();
+        }
         ui.spacer(4);
         ui.box_end();
         ui.spacer(8); // the scroll bar's room
@@ -254,8 +270,7 @@ impl Kanban {
             e.focus = 0;
         }
         if e.data.title.contains(['\n', '\r']) {
-            // one line of text, however long
-            e.data.title = lines_of(&e.data.title).replace('\n', " ");
+            e.data.title = one_line(&e.data.title);
             ui.repass();
         }
         ui.box_end();
@@ -401,9 +416,10 @@ mod tests {
 
     #[test]
     fn untouched_fields_are_saved_as_they_were() {
-        // the .NET edition stores '\r' as line break; the form shows '\n'
-        let o = TaskData { id: Guid::of(1), title: "T".into(), description: "a\rb".into(), ..TaskData::default() };
-        let initial = TaskData { description: lines_of(&o.description), ..o.clone() };
+        // the .NET edition stores '\r' as line break; the form shows '\n', and a title in one line
+        let o = TaskData { id: Guid::of(1), title: "A\nB".into(), description: "a\rb".into(), ..TaskData::default() };
+        let initial = shown(&o);
+        assert_eq!((initial.title.as_str(), initial.description.as_str()), ("A B", "a\nb"));
         let mut e = TaskEditor { open: true, original: Some(o.clone()), data: initial.clone(), initial, ..TaskEditor::default() };
         assert!(!e.changed());
         assert_eq!(e.result().0, o);

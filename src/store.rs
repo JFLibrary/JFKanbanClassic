@@ -3,9 +3,11 @@
 //
 // Every change goes into the recovery copy first and then into the data file, each written beside
 // the target, flushed and renamed over it.  Before each write the file is read again and merged,
-// so a replacement by a sync client, a conflict copy or a lost race is never overwritten.  A
-// missing or damaged data file is never created anew or replaced: the last valid state stays
-// readable and the next refresh tries again.
+// so what a sync client put there is taken in, not overwritten.  Between that check and the rename
+// a moment remains in which another replacement is lost from the file (no system offers a rename
+// on condition).  It is not lost for good: the device it came from has it in its recovery copy and
+// merges it into the file at its next refresh or start.  A missing or damaged data file is never
+// created anew or replaced: the last valid state stays readable and the next refresh tries again.
 //
 // A Store is used from worker threads (app.rs hands every action to one; the monitor refreshes in
 // the background), so all of it sits behind one lock.  What the UI shows is a Snapshot.
@@ -134,11 +136,16 @@ fn has_folder(path: &str) -> bool {
 
 /// an absolute path with the system's separators
 pub fn full_path(path: &str) -> String {
+    full_path_in(&plat::cwd(), path)
+}
+
+/// the same, a relative path against `cwd`
+pub fn full_path_in(cwd: &str, path: &str) -> String {
     if path.contains("://") {
         return String::from(path);
     }
     let absolute = path.starts_with(['/', '\\']) || path.as_bytes().get(1) == Some(&b':');
-    let p = if absolute { String::from(path) } else { plat::fs::join(&plat::cwd(), path) };
+    let p = if absolute { String::from(path) } else { plat::fs::join(cwd, path) };
     if cfg!(windows) { p.replace('/', "\\") } else { p }
 }
 
@@ -280,7 +287,10 @@ impl Store {
         let before = s.show.ver;
         // nothing changed since the last time: nothing to read
         s.checks += 1;
-        if s.show.state == State::Saved && !s.checks.is_multiple_of(FULL_EVERY) && s.look() == s.seen {
+        if s.checks.is_multiple_of(FULL_EVERY) {
+            // the copies beside it too: their contents are compared, not size and time
+            s.siblings.values_mut().for_each(|c| c.mtime = i64::MIN);
+        } else if s.show.state == State::Saved && s.look() == s.seen {
             return false;
         }
         if let Err(e) = self.reconcile(&mut s) {

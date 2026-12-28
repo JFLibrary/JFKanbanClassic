@@ -259,9 +259,10 @@ impl Kanban {
 
     fn board_form(&mut self, ui: &mut Ui, id: u32, open: &Shared<i32>, f: &mut BoardForm) {
         let (enter, esc) = field_keys(ui, &[ID_NAME], &[ID_NOTES]);
+        let lock = if self.saving(true) { BOX_DISABLED } else { 0 };
         if ui.dialog_begin(id, if f.id.is_none() { t("New board") } else { t("Edit board") }, open) {
             ui.next_size(FORM_W, 0);
-            ui.box_begin(0, BOX_V, 14);
+            ui.box_begin(0, BOX_V | lock, 14);
             labelled(ui, t("Board name"));
             ui.textbox(ID_NAME, None, &mut f.name, 4096);
             ui.box_end();
@@ -314,9 +315,10 @@ impl Kanban {
 
     fn column_form(&mut self, ui: &mut Ui, id: u32, open: &Shared<i32>, f: &mut ColumnForm) {
         let (enter, esc) = field_keys(ui, &[ID_NAME, ID_LIMIT], &[]);
+        let lock = if self.saving(true) { BOX_DISABLED } else { 0 };
         if ui.dialog_begin(id, if f.id.is_none() { t("New column") } else { t("Edit column") }, open) {
             ui.next_size(FORM_W, 0);
-            ui.box_begin(0, BOX_V, 14);
+            ui.box_begin(0, BOX_V | lock, 14);
             labelled(ui, t("Column name"));
             ui.textbox(ID_NAME, None, &mut f.name, 4096);
             ui.box_end();

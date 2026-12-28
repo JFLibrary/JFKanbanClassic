@@ -1,6 +1,8 @@
 // The tests of the .NET edition's core (MergeTests, GroupTests), and the byte format of the file.
 
-use super::doc::Clock;
+use super::doc::{Clock, json_text};
+use super::edit::place;
+use jflib::formats::json::Value;
 use super::*;
 use crate::core::merge::merge;
 use alloc::vec::Vec;
@@ -56,6 +58,41 @@ fn independent_fields_and_an_open_draft_preserve_remote_edits() {
     edit(&mut local, 1, 2000, |e| e.save_task(&new, Some(&original))).unwrap();
     let t = TaskData::of(merge(&remote, &local).unwrap().task(id).unwrap());
     assert_eq!((t.description.as_str(), t.title.as_str()), ("Remote description", "Local title"));
+}
+
+#[test]
+fn a_field_that_was_not_edited_is_not_tidied_over_a_remote_edit() {
+    let (mut d, board, column, id) = example();
+    // (a file may hold what the forms would not write)
+    for (f, v) in [(field::TITLE, json_text(" A ")), (field::TAGS, Value::Array([" x", "x", ""].map(json_text).to_vec()))] {
+        d.tasks[0].fields.get_mut(f).unwrap().value = v;
+    }
+    d.columns[0].fields.get_mut(field::NAME).unwrap().value = json_text(" C ");
+    let original = TaskData::of(&d.tasks[0]);
+    let remote = TaskData { title: "Remote".into(), tags: alloc::vec!["remote".into()], ..original.clone() };
+    edit(&mut d, 2, 2000, |e| e.save_task(&remote, Some(&original))).unwrap();
+    edit(&mut d, 2, 2000, |e| e.edit_column(column, "Remote", 10, " C ", 10)).unwrap();
+    let local = TaskData { description: "Local".into(), ..original.clone() };
+    edit(&mut d, 1, 3000, |e| e.save_task(&local, Some(&original))).unwrap();
+    edit(&mut d, 1, 3000, |e| e.edit_column(column, " C ", 5, " C ", 10)).unwrap();
+    let t = TaskData::of(d.task(id).unwrap());
+    assert_eq!((t.title.as_str(), t.description.as_str(), t.tags.join("|").as_str()), ("Remote", "Local", "remote"));
+    let c = view::columns(&d, board)[0];
+    assert_eq!((c.name(), c.limit()), ("Remote", 5));
+}
+
+#[test]
+fn a_drop_keeps_its_neighbour_when_others_arrive() {
+    let [a, b, n, m] = [1, 2, 3, 4].map(Guid::of);
+    let seen = [a, b];
+    for k in 0..2 {
+        assert_eq!(place(&seen, k, &seen), k); // nothing new: as it was dropped
+    }
+    assert_eq!(place(&seen, 1, &[n, a, b]), 2); // still before b
+    assert_eq!(place(&seen, 0, &[n, b]), 1); // a is gone: before the next one
+    assert_eq!(place(&seen, 2, &[a, b, m]), i64::MAX); // at the end
+    assert_eq!(place(&seen, i64::MAX, &seen), i64::MAX);
+    assert_eq!(place(&seen, -1, &seen), 0);
 }
 
 #[test]

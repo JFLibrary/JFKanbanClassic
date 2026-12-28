@@ -143,7 +143,7 @@ pub fn reminder(t: &TaskData, zone: &Zone) -> Option<(i64, i64)> {
     }
     let c = Civil { hour: time.h, minute: time.min, second: time.s, ..date.civil() };
     let r: LocalResult = zone.from_local(&c);
-    let due = r.earliest().as_millis();
+    let due = r.earliest().as_millis() + (time.frac / 10_000) as i64;
     let at = due - minutes as i64 * 60_000;
     // beyond what the calendar holds nothing can be scheduled
     (at >= -62_135_596_800_000).then_some((due, at))
@@ -182,6 +182,9 @@ mod tests {
         let (due, at) = reminder(&t, &berlin).unwrap();
         assert_eq!(instant_text(due), "2026-09-23T15:30:00+00:00");
         assert_eq!(due - at, 15 * 60_000);
+        // a fraction of a second counts, as in .NET
+        t.time = Time::parse("17:30:00.5000000");
+        assert_eq!(reminder(&t, &berlin), Some((due + 500, at + 500)));
         t.reminder = None;
         assert_eq!(reminder(&t, &berlin), None);
         t.reminder = Some(0);

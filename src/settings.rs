@@ -207,7 +207,7 @@ impl Kanban {
         if self.prefs.groups {
             let idle = s.open && !self.busy();
             let off = |ok: bool| if ok { 0 } else { ST_DISABLED };
-            ui.box_begin(0, BOX_V | if s.open { 0 } else { BOX_DISABLED }, 12);
+            ui.box_begin(0, BOX_V | if idle { 0 } else { BOX_DISABLED }, 12);
             labelled(ui, t("Board group"));
             let mut sel = s.groups.iter().position(|g| Some(g.0) == s.selected).map_or(-1, |k| k as i32);
             let names: Vec<&str> = s.groups.iter().map(|g| g.1.as_str()).collect();

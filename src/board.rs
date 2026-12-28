@@ -88,6 +88,9 @@ struct Place {
     cards: Vec<(Guid, [i32; 4])>,
 }
 
+/// lines of a column's name at most
+const TITLE_LINES: usize = 8;
+
 /// a pressed card or column title; it moves once the pointer went 6 px
 pub struct Drag {
     id: Guid,
@@ -140,7 +143,8 @@ impl View {
                 wid: self.wid(c.id),
                 name: String::from(c.name()),
                 collapsed: narrow,
-                title: wrap(ui, TS_BODY_STRONG, c.name(), inner - ui.dp(4), 0),
+                // (a very long name must not push the buttons out of the window)
+                title: wrap(ui, TS_BODY_STRONG, c.name(), inner - ui.dp(4), TITLE_LINES),
                 count: wrap(ui, TS_CAPTION, &count, inner, 0),
                 full,
                 cards: Vec::new(),

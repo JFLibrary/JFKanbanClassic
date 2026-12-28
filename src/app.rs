@@ -20,7 +20,7 @@ use jflib::plat::task::{Task, spawn_blocking};
 use jflib::ui::{App, AppDesc, Mi, Shared, Ui, consts::*, keys::*};
 
 use crate::board::{Drag, TIMER_DRAG, View};
-use crate::core::{Editor, Entity, Error, Guid, Result, view};
+use crate::core::{Document, Editor, Entity, Error, Guid, Result, edit::place, view};
 use crate::dialogs::Dialog;
 use crate::editor::TaskEditor;
 use crate::fields::{self, LongTip, TIMER_TIP, combo, fit, line_h, notice, paragraph, wrap};
@@ -77,6 +77,8 @@ pub enum Do {
     Nothing,
     CreateFile,
     OpenFile,
+    /// this data file
+    Open(String),
     SelectBoard(Guid),
     SelectGroup(Option<Guid>),
     NewBoard,
@@ -165,6 +167,8 @@ pub struct Kanban {
     path: String,
     logo: Vec<(i32, Rc<Surface>)>,
     reminders: Reminders,
+    /// a file another start asked for, until no action and no dialog is in the way
+    asked: Option<String>,
     started: bool,
     quit: bool,
 }
@@ -226,6 +230,7 @@ impl Kanban {
             path: String::new(),
             logo: Vec::new(),
             reminders: Reminders::default(),
+            asked: None,
             started: false,
             quit: false,
         }
@@ -233,6 +238,15 @@ impl Kanban {
 
     pub fn busy(&self) -> bool {
         self.busy.is_some()
+    }
+
+    /// the task editor (or the open dialog) waits until what it holds is stored
+    pub fn saving(&self, dialog: bool) -> bool {
+        self.busy.as_ref().is_some_and(|b| match b.then {
+            Then::SaveTask => !dialog,
+            Then::Dialog | Then::StayInDialog => dialog,
+            _ => false,
+        })
     }
 
     /// queues an action for after this frame
@@ -305,8 +319,27 @@ impl Kanban {
                 self.error(&e.msg);
             }
             // (a dialog closed meanwhile cannot show it)
-            (Then::Dialog | Then::StayInDialog, Err(e)) if self.dialog.is_open(&self.dialog_open) => self.dialog.failed(&e.msg),
+            (Then::Dialog | Then::StayInDialog, Err(e)) if self.dialog.is_open(&self.dialog_open) => {
+                self.dialog.failed(&e.msg);
+                self.quit = false; // what was entered is not stored: the window stays too
+            }
             (Then::Started, _) => {}
+            (Then::Opened, r) => {
+                // (also a valid file that could not be merged with a copy beside it, or not be
+                // written: the store has it open and says so)
+                let path = self.store.snapshot().path;
+                if r.is_ok() || path.is_some() && path != self.prefs.file {
+                    self.editor.close();
+                    self.prefs.file = path;
+                    self.board = None;
+                    if !self.save_prefs() {
+                        self.error("The settings could not be saved.");
+                    }
+                }
+                if let Err(e) = r {
+                    self.error(&e.msg);
+                }
+            }
             (_, Err(e)) => self.error(&e.msg),
             (Then::SaveTask | Then::CloseEditor, Ok(())) => self.editor.close(),
             (Then::Dialog, Ok(())) => {
@@ -317,14 +350,6 @@ impl Kanban {
                 self.dialog_open.set(0);
             }
             (Then::StayInDialog, Ok(())) => self.dialog_stored(made),
-            (Then::Opened, Ok(())) => {
-                self.editor.close();
-                self.prefs.file = self.store.snapshot().path;
-                self.board = None;
-                if !self.save_prefs() {
-                    self.error("The settings could not be saved.");
-                }
-            }
             (Then::Nothing, Ok(())) => {}
         }
         self.pull(ui);
@@ -419,11 +444,11 @@ impl Kanban {
 
     fn remind(&mut self, ui: &mut Ui) {
         let Some(d) = self.snap.doc.clone() else { return };
-        let (shown, ok) = self.reminders.update(ui, &d, &self.zone, &mut self.prefs.reminded);
+        let (shown, refused) = self.reminders.update(ui, &d, &self.zone, &mut self.prefs.reminded);
         if shown {
             self.prefs.save(); // not again after a crash
         }
-        if !ok && self.bar.is_none() {
+        if refused && self.bar.is_none() {
             self.error("The reminder could not be shown. Check your system's notification settings.");
         }
     }
@@ -467,7 +492,7 @@ impl Kanban {
         // actions that close the task editor ask before a draft is lost
         let leaves = matches!(
             what,
-            Do::CreateFile | Do::OpenFile | Do::SelectBoard(_) | Do::SelectGroup(_) | Do::NewBoard | Do::NewTask(_) | Do::OpenTask(_) | Do::CloseTask | Do::Quit
+            Do::CreateFile | Do::OpenFile | Do::Open(_) | Do::SelectBoard(_) | Do::SelectGroup(_) | Do::NewBoard | Do::NewTask(_) | Do::OpenTask(_) | Do::CloseTask | Do::Quit
         );
         if leaves && self.editor.changed() {
             self.confirm(
@@ -495,6 +520,7 @@ impl Kanban {
                 };
                 self.files.set(1);
             }
+            Do::Open(path) => self.file(ui, Then::Opened, path, false),
             Do::SelectBoard(id) => {
                 self.editor.close();
                 self.board = Some(id);
@@ -535,7 +561,17 @@ impl Kanban {
             Do::DeleteBoardNow(id) => self.commit(ui, Then::CloseEditor, move |e, _| e.delete_board(id)),
             Do::NewColumn => self.column_dialog(ui, None),
             Do::EditColumn(id) => self.column_dialog(ui, Some(id)),
-            Do::MoveColumn(id, to) => self.commit(ui, Then::Nothing, move |e, _| e.move_column(id, to)),
+            Do::MoveColumn(id, to) => {
+                let Some(board) = self.board else { return };
+                let others = move |d: &Document| -> Vec<Guid> {
+                    view::columns(d, board).iter().map(|c| c.id).filter(|c| *c != id).collect()
+                };
+                let seen = doc.as_ref().map(|d| others(d)).unwrap_or_default();
+                self.commit(ui, Then::Nothing, move |e, _| {
+                    let to = place(&seen, to, &others(e.doc));
+                    e.move_column(id, to)
+                });
+            }
             Do::Collapse(id) => {
                 if !self.prefs.collapsed.remove(&id) {
                     self.prefs.collapsed.insert(id);
@@ -563,7 +599,17 @@ impl Kanban {
                     self.editor.start(ui, d, e.board, column, Some(e), &self.zone);
                 }
             }
-            Do::MoveTask(id, column, to) => self.commit(ui, Then::Nothing, move |e, _| e.move_task(id, column, to)),
+            Do::MoveTask(id, column, to) => {
+                // (`to` counts what the screen showed; the file may have brought others meanwhile)
+                let others = move |d: &Document| -> Vec<Guid> {
+                    view::tasks(d, column).iter().map(|t| t.id).filter(|t| *t != id).collect()
+                };
+                let seen = doc.as_ref().map(|d| others(d)).unwrap_or_default();
+                self.commit(ui, Then::Nothing, move |e, _| {
+                    let to = place(&seen, to, &others(e.doc));
+                    e.move_task(id, column, to)
+                });
+            }
             Do::DeleteTask(id) => {
                 if let Some(e) = doc.as_ref().and_then(|d| d.task(id)) {
                     let text = tf("Delete “{0}”?", &[e.text(crate::core::field::TITLE)]);
@@ -900,6 +946,11 @@ impl App for Kanban {
             self.started = true;
         }
         self.finish(ui);
+        if self.started && self.busy.is_none() && !self.dialog.is_open(&self.dialog_open) && self.files.get() == 0 {
+            if let Some(path) = self.asked.take() {
+                self.run(ui, Do::Open(path));
+            }
+        }
         self.pal = palette::current(ui, &self.prefs.theme);
         self.drag_keys(ui);
         self.rebuild(ui);
@@ -979,8 +1030,15 @@ impl App for Kanban {
                 }
             }
             UIC_OPEN => {
-                ui.open_take();
+                // another start handed its command line over: --open FILE counts here too
+                for r in ui.open_take() {
+                    let file = r.args.iter().position(|a| a == "--open").and_then(|k| r.args.get(k + 1));
+                    if let Some(f) = file {
+                        self.asked = Some(crate::store::full_path_in(&r.cwd, f));
+                    }
+                }
                 ui.bring_to_front();
+                ui.invalidate();
             }
             UIC_THEME | UIC_DPI | UIC_SETTINGS => {
                 self.stale = true;

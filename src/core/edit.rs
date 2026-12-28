@@ -48,6 +48,20 @@ fn ids(v: &[&Entity]) -> Vec<Guid> {
     v.iter().map(|e| e.id).collect()
 }
 
+/// a text was changed in its form: neither the text itself nor the blanks around it, which are cut
+/// off, count when it is as it was (a file may hold a name with blanks)
+fn edited(now: &str, old: &str) -> bool {
+    now != old && now.trim() != old
+}
+
+/// where an entry goes that was put at `index` among the entries `seen` on the screen, now that the
+/// document has the entries `now` (both without the entry itself): before the same neighbour, or
+/// the next one still there; behind the last: at the end
+pub fn place(seen: &[Guid], index: i64, now: &[Guid]) -> i64 {
+    let from = index.clamp(0, seen.len() as i64) as usize;
+    seen[from..].iter().find_map(|id| now.iter().position(|n| n == id)).map_or(i64::MAX, |k| k as i64)
+}
+
 impl<'a> Editor<'a> {
     pub fn new(doc: &'a mut Document, clock: &'a mut Clock) -> Editor<'a> {
         Editor { doc, clock, stamp: None }
@@ -119,7 +133,7 @@ impl<'a> Editor<'a> {
     pub fn edit_board(&mut self, id: Guid, name: &str, notes: &str, old_name: &str, old_notes: &str) -> Result<()> {
         require(name, "Board name cannot be empty.")?;
         self.board(id)?;
-        if name.trim() != old_name {
+        if edited(name, old_name) {
             self.set(id, field::NAME, json_text(name.trim()))?;
         }
         if notes != old_notes {
@@ -158,7 +172,7 @@ impl<'a> Editor<'a> {
     pub fn edit_column(&mut self, id: Guid, name: &str, limit: i32, old_name: &str, old_limit: i32) -> Result<()> {
         let board = self.column(id)?;
         self.check_column(board, id, name, limit)?;
-        if name.trim() != old_name {
+        if edited(name, old_name) {
             self.set(id, field::NAME, json_text(name.trim()))?;
         }
         if limit != old_limit {
@@ -232,10 +246,10 @@ impl<'a> Editor<'a> {
         let title = data.title.trim();
         let day = |d: Option<super::Date>| json_opt(d, |d| Value::String(d.text()));
         let edits = [
-            (title != old.title, field::TITLE, json_text(title)),
+            (edited(&data.title, &old.title), field::TITLE, json_text(title)),
             (data.description != old.description, field::DESCRIPTION, json_text(&data.description)),
             (data.priority != old.priority, field::PRIORITY, json_text(&data.priority)),
-            (tags != old.tags, field::TAGS, Value::Array(tags.iter().map(|s| json_text(s)).collect())),
+            (data.tags != old.tags && tags != old.tags, field::TAGS, Value::Array(tags.iter().map(|s| json_text(s)).collect())),
             (data.due != old.due, field::DUE_DATE, day(data.due)),
             (data.time != old.time, field::DUE_TIME, json_opt(data.time, |t| Value::String(t.text()))),
             (data.start != old.start, field::START_DATE, day(data.start)),

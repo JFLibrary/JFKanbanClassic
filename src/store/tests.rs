@@ -120,6 +120,30 @@ fn a_late_older_file_does_not_lose_changes() {
 }
 
 #[test]
+fn a_conflict_copy_replaced_with_the_same_size_and_time_is_noticed() {
+    let d = Dir::new();
+    let s = seeded(&d);
+    let b = d.store(2);
+    let copy = d.beside("copy.json");
+    plat::write_file(&copy, &plat::read_file(&d.file()).unwrap());
+    b.open(&copy).unwrap();
+    add_task(&b, "Aaaa");
+    s.refresh();
+    let was = plat::fs::stat(&copy).unwrap();
+    act(&b, |e| {
+        let t = TaskData::of(view::all_tasks(e.doc)[0]);
+        e.save_task(&TaskData { title: "Bbbb".into(), ..t.clone() }, Some(&t)).map(|_| ())
+    })
+    .unwrap();
+    assert!(plat::fs::set_times(&copy, was.mtime_ns, was.mtime_ns));
+    assert_eq!(plat::fs::stat(&copy).unwrap().size, was.size);
+    for _ in 0..FULL_EVERY {
+        s.refresh();
+    }
+    assert_eq!(view::all_tasks(&doc(&s))[0].text(field::TITLE), "Bbbb");
+}
+
+#[test]
 fn conflict_copies_are_merged_and_other_files_ignored() {
     let d = Dir::new();
     let s = seeded(&d);
