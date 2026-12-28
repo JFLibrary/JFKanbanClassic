@@ -203,9 +203,11 @@ mod tests {
         for id in &ids {
             assert!(used.iter().any(|u| u == id || u.replace("{}", "{0}") == *id || u.replace("{name}", "{0}").replace("{f}", "{0}") == *id), "unused: {id}");
         }
-        for (k, u) in used.iter().enumerate() {
-            let text = u.len() > 3 && u.contains(' ') && u.starts_with(|c: char| c.is_uppercase()) && !u.contains("{}");
-            assert!(!text || u.contains('{') || ids.contains(&u.as_str()), "missing: {u} ({k})");
-        }
+        // (the product's name and the columns of a new board are the same in every language, the
+        // library has translations of its own)
+        let own = |u: &str| u.contains("Kanban Tasker") && u.len() < 25 || crate::core::edit::NEW_COLUMNS.contains(&u) || i18n::library_keys().any(|k| k == u);
+        let text = |u: &&String| u.len() > 3 && u.contains(' ') && u.starts_with(|c: char| c.is_uppercase()) && !u.contains('{');
+        let missing: Vec<&String> = used.iter().filter(text).filter(|u| !own(u) && !ids.contains(&u.as_str())).collect();
+        assert!(missing.is_empty(), "missing: {missing:?}");
     }
 }

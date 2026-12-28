@@ -811,10 +811,9 @@ impl Kanban {
     }
 
     fn file_dialog(&mut self, ui: &mut Ui) {
-        let kind = format!("json={}", t("Kanban Tasker JSON"));
         let mode = if self.files_create { FD_SAVE } else { FD_OPEN };
         let open = self.files.clone();
-        if ui.filedlg(ID_FILES, mode, &open, &mut self.path, 4096, &[&kind]) & EV_ACT != 0 && self.busy.is_none() {
+        if ui.filedlg(ID_FILES, mode, &open, &mut self.path, 4096, &["json=Kanban Tasker JSON"]) & EV_ACT != 0 && self.busy.is_none() {
             self.file(ui, Then::Opened, self.path.clone(), self.files_create);
         }
     }
