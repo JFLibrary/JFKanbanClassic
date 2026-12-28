@@ -171,18 +171,21 @@ pub struct Kanban {
 
 /// the settings folder: --config DIR, else the app's own (--demo: one in memory)
 fn profile() -> String {
-    if plat::args().iter().any(|a| a == "--demo") {
+    let given = |name: &str| plat::args().iter().any(|a| a == name);
+    if given("--demo") {
         crate::demo::prepare();
         return crate::demo::DIR.into();
     }
     if let Some(d) = plat::arg_value("--config") {
         return crate::store::full_path(&d);
     }
+    if given("--shot") || given("--script") {
+        return "mem://profile".into(); // a run without a window leaves the user's settings alone
+    }
     plat::vfs::app_dir(plat::vfs::APP_DATA).unwrap_or_else(|| String::from("config://profile"))
 }
 
 fn local_zone() -> Zone {
-    #[cfg(not(target_arch = "wasm32"))]
     if let Some(z) = plat::fs::local_zone_id().and_then(|id| Zone::by_name(&id).or_else(|| Zone::from_windows(&id))) {
         return z;
     }
@@ -301,7 +304,8 @@ impl Kanban {
                 self.editor.save_failed = true;
                 self.error(&e.msg);
             }
-            (Then::Dialog | Then::StayInDialog, Err(e)) => self.dialog.failed(&e.msg),
+            // (a dialog closed meanwhile cannot show it)
+            (Then::Dialog | Then::StayInDialog, Err(e)) if self.dialog.is_open(&self.dialog_open) => self.dialog.failed(&e.msg),
             (Then::Started, _) => {}
             (_, Err(e)) => self.error(&e.msg),
             (Then::SaveTask | Then::CloseEditor, Ok(())) => self.editor.close(),
@@ -415,7 +419,10 @@ impl Kanban {
 
     fn remind(&mut self, ui: &mut Ui) {
         let Some(d) = self.snap.doc.clone() else { return };
-        let ok = self.reminders.update(ui, &d, &self.zone, &mut self.prefs.reminded);
+        let (shown, ok) = self.reminders.update(ui, &d, &self.zone, &mut self.prefs.reminded);
+        if shown {
+            self.prefs.save(); // not again after a crash
+        }
         if !ok && self.bar.is_none() {
             self.error("The reminder could not be shown. Check your system's notification settings.");
         }
@@ -819,7 +826,7 @@ impl Kanban {
     }
 
     fn screen(&mut self, ui: &mut Ui) {
-        let (w, h) = ui.client_size();
+        let (w, h) = (ui.fb().w, ui.fb().h); // px
         // (the library cleared the window in the colour of dialogs)
         ui.draw_color(self.pal.page);
         ui.draw_rect(0, 0, w, h);
@@ -860,7 +867,7 @@ impl Kanban {
         if self.editor.open {
             if !inline {
                 // the pane lies over the board: what is beside it waits
-                ui.hit_rect(ID_ROOT + 1, 0, y, w - pane, area[3], HB_BLOCK);
+                ui.hit_rect(ID_ROOT + 5, 0, y, w - pane, area[3], HB_BLOCK);
             }
             self.editor_ui(ui, [w - pane, y, pane, area[3]]);
         }
@@ -982,7 +989,7 @@ impl App for Kanban {
             UIC_EXIT | UIC_SESSION_END => {
                 self.save_prefs();
             }
-            #[cfg(any(test, not(target_arch = "wasm32")))]
+            CMD_DAY if ui.headless() => self.dialog.show_day(arg),
             CMD_REFRESH if ui.headless() => {
                 // (scripts have no monitor thread)
                 self.store.refresh();
@@ -997,6 +1004,8 @@ impl App for Kanban {
     }
 }
 
+/// test scripts: `cmd 8 N` shows day N (since 1970) in the open calendar, whatever today is
+const CMD_DAY: u32 = 8;
 /// test scripts: `cmd 9` looks at the data file, as the monitor does
 const CMD_REFRESH: u32 = 9;
 

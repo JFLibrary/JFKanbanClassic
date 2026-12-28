@@ -1,8 +1,8 @@
 // Kanban Tasker SoloSync -- personal kanban boards in one local file: the JFLib edition.
 //
 // The rebuild of the .NET / WinUI 3 app https://github.com/Graphsto/Kanban-Tasker-Solosync (an
-// edition of Hunter Johnson's Kanban Tasker, MIT) for Windows, Linux, macOS, Android and the
-// browser.  Both editions read and write the same file format.
+// edition of Hunter Johnson's Kanban Tasker, MIT) for Windows, Linux, macOS and Android.
+// Both editions read and write the same file format.
 //
 //   core/       the document: format, merge, edits (no UI)
 //   store       the data file, its recovery copy, the copies of a sync client

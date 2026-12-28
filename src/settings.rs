@@ -86,7 +86,7 @@ impl Kanban {
         let (_, esc) = field_keys(ui, &[ID_NAME], &[]); // (Enter in the name of a group closes nothing)
         if ui.dialog_begin(id, t("Settings"), open) {
             let (w, h) = ui.client_size();
-            let (w, h) = (460.min(ui.px2dip(w) - 24 - 48).max(240), (ui.px2dip(h) - 240).clamp(240, 520));
+            let (w, h) = (460.min(w - 24 - 48).max(240), (h - 240).clamp(240, 520));
             ui.next_size(w, h);
             ui.box_begin(0, BOX_V, 0);
             tabs(ui, &mut s.tab);

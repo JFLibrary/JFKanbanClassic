@@ -90,6 +90,13 @@ impl Dialog {
         open.get() != 0 && !matches!(self, Dialog::None)
     }
 
+    pub fn show_day(&mut self, day: u32) {
+        if let Dialog::Calendar(c) = self {
+            c.day = Date::from_number(day as i64);
+            c.month = Month::of(c.day);
+        }
+    }
+
     /// the action of the dialog failed: it stays open and says why
     pub fn failed(&mut self, message: &str) {
         match self {
@@ -351,7 +358,7 @@ impl Kanban {
             ui.next_size(360, 0);
             ui.box_begin(0, BOX_V, 12);
             paragraph(ui, TS_BODY, t("Select boards to delete, including all their tasks."));
-            ui.next_size(0, (m.boards.len() as i32 * 36).clamp(36, 400.min(ui.px2dip(ui.client_size().1) - 280).max(72)));
+            ui.next_size(0, (m.boards.len() as i32 * 36).clamp(36, 400.min(ui.client_size().1 - 280).max(72)));
             ui.scroll_begin(ID_LIST, SC_V);
             let mut changed = false;
             for (k, b) in m.boards.iter_mut().enumerate() {
@@ -400,7 +407,7 @@ impl Kanban {
             None => Vec::new(),
         };
         if ui.dialog_begin(id, t("Task calendar"), open) {
-            let room = (ui.px2dip(ui.client_size().1) - 240).clamp(220, 560);
+            let room = (ui.client_size().1 - 240).clamp(220, 560);
             let count = |d: Date| tasks.iter().filter(|t| t.due == Some(d)).count() as u32;
             let n = count(c.day) as i32;
             let list = if n == 0 { 20 } else { (n * 40).min(160) };

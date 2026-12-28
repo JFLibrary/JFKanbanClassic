@@ -411,7 +411,7 @@ impl LongTip {
         if ui.now().wrapping_sub(self.since) < TIP_MS || ui.popup_count() != 0 {
             return;
         }
-        let (win_w, win_h) = ui.client_size();
+        let (win_w, win_h) = (ui.fb().w, ui.fb().h);
         let lines = wrap(ui, TS_CAPTION, &self.text, ui.dp(340).min(win_w - ui.dp(40)), 12);
         ui.ts_font(TS_CAPTION);
         let w = lines.iter().map(|l| ui.text.width(l)).max().unwrap_or(0) + ui.dp(18);

@@ -66,15 +66,16 @@ expect listitem:"A new & \"quoted\" task, High priority" exists
 click listitem:"Find a desk lamp, Low priority"
 wait 50
 expect heading:"Edit task" exists
-click #202
-key end
+# the caret is behind the title; Enter adds nothing
+expect #202 focused
 type "!"
+key enter
 click listitem:"Order shelves, High priority"
 wait 50
 expect dialog:"Discard task draft?" exists
 click "Cancel"
 wait 50
-expect #202 value *
+expect #202 text "Find a desk lamp!"
 click listitem:"Order shelves, High priority"
 wait 50
 click "Discard"

@@ -1,0 +1,92 @@
+#!args --demo --size 1404x853 --anim off
+# the pictures of the README (docs/images)
+sync
+wait 50
+shot docs/images/board-dark.png
+down 700,250
+move 900,300
+move 1055,170
+wait 60
+shot docs/images/drag-and-drop.png
+key esc
+up
+wait 50
+
+click "Settings"
+wait 50
+click tab:"Appearance"
+wait 30
+click #525
+wait 30
+click listitem:"Light blue"
+wait 50
+click "Close"
+wait 50
+click listitem:"Plan the gallery wall, High priority"
+wait 50
+click "Date information"
+wait 50
+click #203
+key end
+shot docs/images/task-details.png
+click "Cancel"
+wait 50
+
+click "Settings"
+wait 50
+click tab:"Appearance"
+wait 30
+click #525
+wait 30
+click listitem:"Light"
+wait 50
+click "Close"
+wait 50
+click "Calendar"
+wait 50
+cmd 8 20719
+wait 30
+move 5,300
+wait 50
+shot docs/images/calendar.png 508 122 388 610
+click "Close"
+wait 50
+
+click "Settings"
+wait 50
+click tab:"Appearance"
+wait 30
+click #525
+wait 30
+click listitem:"Dark blue"
+wait 50
+click tab:"Advanced"
+wait 30
+click #526
+wait 30
+click #528
+type "Projects"
+click "Create"
+sync
+wait 50
+click "Close"
+wait 50
+click "Board actions"
+wait 20
+click menuitem:"Edit board"
+wait 50
+click #322
+wait 30
+click listitem:"Projects"
+wait 30
+click "Save"
+sync
+wait 50
+click #110
+wait 30
+click listitem:"Projects"
+wait 50
+move 5,400
+wait 50
+shot docs/images/board-groups.png
+expect_nowarn

@@ -223,6 +223,11 @@ fn a_change_is_noticed_by_size_or_time() {
     assert!(s.stirred());
     s.refresh();
     assert!(!s.stirred());
+    // a conflict copy appears beside it
+    plat::write_file(&d.beside("copy.json"), &plat::read_file(&d.file()).unwrap());
+    assert!(s.stirred());
+    s.refresh();
+    assert!(!s.stirred());
 }
 
 #[test]

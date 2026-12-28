@@ -75,6 +75,8 @@ struct Inner {
     recovery: Option<[u8; 32]>,
     // size and time of the data file and its siblings at the last successful reconciliation
     seen: Vec<(String, u64, i64)>,
+    // the time of the data file's folder then
+    folder: i64,
     checks: u32,
 }
 
@@ -83,13 +85,6 @@ struct Sibling {
     mtime: i64,
     hash: [u8; 32],
     doc: Option<Document>,
-}
-
-fn sleep(ms: u32) {
-    #[cfg(not(target_arch = "wasm32"))]
-    plat::sleep_ms(ms);
-    #[cfg(target_arch = "wasm32")]
-    let _ = ms;
 }
 
 const READ_FAILED: &str = "The file could not be read.";
@@ -107,7 +102,7 @@ fn read(path: &str) -> Result<Vec<u8>> {
             return if b.len() > text::MAX_BYTES { Err(text::too_large()) } else { Ok(b) };
         }
         match tries.next() {
-            Some(ms) => sleep(*ms),
+            Some(ms) => plat::sleep_ms(*ms),
             None => return Err(Error::data(if plat::file_exists(path) == 0 { GONE } else { READ_FAILED })),
         }
     }
@@ -126,15 +121,15 @@ fn write(path: &str, bytes: &[u8]) -> Result<()> {
     loop {
         let r = write_once(path, bytes, false);
         match (r, tries.next()) {
-            (Err(_), Some(ms)) => sleep(*ms),
+            (Err(_), Some(ms)) => plat::sleep_ms(*ms),
             (r, _) => return r,
         }
     }
 }
 
-/// a real file whose folder can be listed (not a document of Android's or the browser's picker)
+/// a real file whose folder can be listed (not a document of Android's picker)
 fn has_folder(path: &str) -> bool {
-    !path.contains("://") && !path.starts_with("/handles/") && !plat::fs::parent(path).is_empty()
+    !path.contains("://") && !plat::fs::parent(path).is_empty()
 }
 
 /// an absolute path with the system's separators
@@ -155,7 +150,7 @@ impl Store {
 
     pub fn with(dir: &str, clock: Clock) -> Store {
         let show = Snapshot { message: String::from("No data file open."), ..Snapshot::default() };
-        let inner = Inner { clock, show, siblings: BTreeMap::new(), recovery: None, seen: Vec::new(), checks: 0 };
+        let inner = Inner { clock, show, siblings: BTreeMap::new(), recovery: None, seen: Vec::new(), folder: 0, checks: 0 };
         let dir = full_path(dir);
         plat::mkdir(&dir); // (a failure shows with the first write)
         Store { dir, shown: Mutex::new(inner.show.clone()), inner: Mutex::new(inner) }
@@ -295,12 +290,15 @@ impl Store {
         s.show.ver != before
     }
 
-    /// whether size or time of a file differ from the last time (the monitor's quick look)
+    /// the monitor's quick look: whether size or time of the data file differ from the last time,
+    /// or an entry of its folder came, went or was replaced (what else changes there waits for
+    /// the next refresh)
     pub fn stirred(&self) -> bool {
-        match self.inner.try_lock() {
-            Some(s) => s.show.doc.is_some() && s.look() != s.seen,
-            None => false,
-        }
+        let Some(s) = self.inner.try_lock() else { return false };
+        let Some(path) = &s.show.path else { return false };
+        let now = plat::fs::stat(path).map(|m| (m.size, m.mtime_ns));
+        let was = s.seen.first().filter(|f| f.0 == *path).map(|f| (f.1, f.2));
+        now != was || folder_time(path) != s.folder
     }
 
     // ------------------------------------------------------------------ reconciliation
@@ -312,7 +310,7 @@ impl Store {
         loop {
             match self.reconcile_once(s) {
                 Err(e) if e.msg == WRITE_FAILED => match tries.next() {
-                    Some(ms) => sleep(*ms),
+                    Some(ms) => plat::sleep_ms(*ms),
                     None => return Err(e),
                 },
                 r => return r,
@@ -348,6 +346,7 @@ impl Store {
             }
             s.status(State::Saved, "Saved locally.");
             s.seen = if same { seen } else { s.look() };
+            s.folder = folder_time(&path);
             return Ok(());
         }
         Err(Error::data("The file is changing frequently. Changes are kept in local recovery; retrying automatically."))
@@ -426,6 +425,7 @@ impl Inner {
         self.siblings.clear();
         self.recovery = None;
         self.seen.clear();
+        self.folder = 0;
         self.clock.observe_document(&d);
         self.show.path = Some(path);
         self.set_doc(d);
@@ -473,12 +473,26 @@ impl Inner {
     }
 }
 
+// the folder of a file ("C:\\" for a file in the root of a drive: "C:" is another folder)
+fn folder(path: &str) -> String {
+    let dir = plat::fs::parent(path);
+    if cfg!(windows) && dir.ends_with(':') { format!("{dir}\\") } else { String::from(dir) }
+}
+
+// when the folder's entries changed last (0: it has none that can be asked)
+fn folder_time(path: &str) -> i64 {
+    if !has_folder(path) {
+        return 0;
+    }
+    plat::fs::stat(&folder(path)).map_or(0, |m| m.mtime_ns)
+}
+
 // the other *.json files of the data file's folder
 fn siblings(path: &str) -> Vec<String> {
     if !has_folder(path) {
         return Vec::new();
     }
-    let dir = plat::fs::parent(path);
+    let dir = &folder(path);
     let mut v: Vec<String> = plat::fs::read_dir(dir)
         .unwrap_or_default()
         .into_iter()
@@ -492,7 +506,6 @@ fn siblings(path: &str) -> Vec<String> {
 
 /// watches the open file on a thread of its own: refreshes when its size or time change, and every
 /// POLL_MS; wakes the UI when that gave another snapshot
-#[cfg(not(target_arch = "wasm32"))]
 pub fn monitor(store: Arc<Store>) {
     let run = move || {
         let mut last = now_ms();
@@ -508,11 +521,6 @@ pub fn monitor(store: Arc<Store>) {
         }
     };
     let _ = plat::thread_spawn(0, alloc::boxed::Box::new(run)); // (runs until the program ends)
-}
-
-#[cfg(target_arch = "wasm32")]
-pub fn monitor(_: Arc<Store>) {
-    let _ = (now_ms(), LOOK_MS, POLL_MS);
 }
 
 #[cfg(test)]

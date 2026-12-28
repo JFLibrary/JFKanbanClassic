@@ -13,8 +13,8 @@ autoexamples = false
 autotests = false
 autobenches = false
 
-# The app is the library crate, so the same code also builds for the browser and Android
-# (cargo jflib web / android); the program only links it.
+# The app is the library crate, so the same code also builds for Android (cargo jflib
+# android); the program only links it.
 [lib]
 name = "kanban_tasker"
 path = "src/lib.rs"

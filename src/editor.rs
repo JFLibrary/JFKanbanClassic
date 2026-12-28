@@ -66,7 +66,8 @@ pub struct TaskEditor {
     reminder: i32,
     collapsed: bool,
     notice: Option<(u32, &'static str)>,
-    focus: bool,
+    // the title takes the keyboard: 2 ask for it, 1 put the caret behind the text, 0 done
+    focus: u8,
     created: String,
     days: String,
     months: [Month; 3],
@@ -92,7 +93,7 @@ impl TaskEditor {
             initial: data.clone(),
             data,
             original,
-            focus: true,
+            focus: 2,
             collapsed: self.collapsed,
             ..TaskEditor::default()
         };
@@ -224,9 +225,6 @@ impl Kanban {
         ui.box_end();
         ui.box_end();
         ui.focus_pane_end();
-        if core::mem::take(&mut e.focus) {
-            ui.focus(ID_TITLE);
-        }
         self.editor = e;
     }
 
@@ -241,7 +239,20 @@ impl Kanban {
         ui.box_end();
 
         labelled(ui, t("Title"));
+        if ui.focused() == ID_TITLE {
+            ui.capture_shortcut(VK_RETURN, 0); // one line: Enter does nothing
+        }
         growing(ui, ID_TITLE, &mut e.data.title, 32);
+        if e.focus == 2 {
+            ui.focus(ID_TITLE);
+            e.focus = 1;
+            ui.repass();
+        } else if e.focus == 1 && ui.focused() == ID_TITLE {
+            // (the library selects everything: a key would replace the title)
+            let end = e.data.title.len();
+            ui.textbox_select(ID_TITLE, &e.data.title, end, end);
+            e.focus = 0;
+        }
         if e.data.title.contains(['\n', '\r']) {
             // one line of text, however long
             e.data.title = lines_of(&e.data.title).replace('\n', " ");

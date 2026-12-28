@@ -4,11 +4,9 @@ sync
 wait 50
 click "Calendar"
 wait 50
-click #401
+cmd 8 20745
 wait 20
-click #400
-click #400
-click #400
+expect heading:"October 2026" exists
 click #400
 wait 20
 expect heading:"September 2026" exists
