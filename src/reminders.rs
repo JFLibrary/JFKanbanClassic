@@ -29,6 +29,8 @@ pub struct Reminders {
     rang: Vec<(i64, Guid)>,
     /// the system refused the last one
     refused: bool,
+    /// nothing is shown before this time, whoever asks (a pause, or a refusal)
+    hold: i64,
 }
 
 /// what became of the due ones
@@ -84,11 +86,7 @@ impl Reminders {
     /// system refuses notifications: told once)
     pub fn update(&mut self, ui: &mut Ui, d: &Document, zone: &Zone, until: &mut i64) -> (bool, bool) {
         let now = now_ms();
-        if *until == 0 || *until > now + WAIT_MS {
-            *until = now; // the first start, or the clock was set back
-        }
-        let (list, next) = due(d, zone, (*until).max(now - OLD_MS), now);
-        let rung = self.ring(&list, &mut |due, t| {
+        let (again, shown, news) = self.look(d, zone, now, until, &mut |due, t| {
             let mut body = lines_of(&t.description);
             if !body.trim().is_empty() {
                 body.push('\n');
@@ -96,19 +94,40 @@ impl Reminders {
             body.push_str(&tf("Due {0:g}", &[&lang::date_time(&date::local(due, zone))]));
             ui.notify(&t.title, &body, None)
         });
-        let (upto, again) = match rung {
-            Rung::All => (now, None),
-            Rung::More(at) => (at, Some(now + PAUSE_MS)),
-            Rung::Refused(at) => (at, Some(now + WAIT_MS)),
-        };
-        *until = upto;
-        if let Some(at) = again.into_iter().chain(next).min() {
+        if let Some(at) = again {
             ui.timer(TIMER_REMIND, (at - now + 200).clamp(200, WAIT_MS) as u32);
         }
+        (shown, news)
+    }
+
+    // the same at a time `now`, before the timer: (when to look again, and as above)
+    fn look(
+        &mut self,
+        d: &Document,
+        zone: &Zone,
+        now: i64,
+        until: &mut i64,
+        show: &mut dyn FnMut(i64, &TaskData) -> u32,
+    ) -> (Option<i64>, bool, bool) {
+        if *until == 0 || *until > now + WAIT_MS {
+            *until = now; // the first start, or the clock was set back
+        }
+        // (every change of the board and every return to the window asks too)
+        if now < self.hold && self.hold <= now + WAIT_MS {
+            return (Some(self.hold), false, false);
+        }
+        let (list, next) = due(d, zone, (*until).max(now - OLD_MS), now);
+        let rung = self.ring(&list, show);
+        (*until, self.hold) = match rung {
+            Rung::All => (now, 0),
+            Rung::More(at) => (at, now + PAUSE_MS),
+            Rung::Refused(at) => (at, now + WAIT_MS),
+        };
+        let again = if self.hold != 0 { Some(self.hold) } else { next };
         let refused = matches!(rung, Rung::Refused(_));
         let news = refused && !self.refused;
         self.refused = refused;
-        (!list.is_empty(), news)
+        (again, !list.is_empty(), news)
     }
 
     /// the task of a notification that was clicked
@@ -124,14 +143,14 @@ mod tests {
     use crate::core::{Clock, Date, Editor, Time};
     use alloc::string::String;
 
-    #[test]
-    fn each_reminder_rings_once_in_its_window() {
+    // tasks due on 23 September 2026: title, hour, reminder
+    fn tasks(list: &[(&str, u8, Option<i32>)]) -> Document {
         let mut d = Document::new();
         let mut c = Clock::new(Guid::of(1));
         let mut e = Editor::new(&mut d, &mut c);
         let b = e.create_board("B", "", None).unwrap();
         let col = view::columns(e.doc, b)[0].id;
-        for (title, h, minutes) in [("late", 12, Some(0)), ("early", 11, Some(60)), ("next", 18, Some(15)), ("none", 11, None)] {
+        for &(title, h, minutes) in list {
             let t = TaskData {
                 board: b,
                 column: col,
@@ -144,8 +163,54 @@ mod tests {
             e.save_task(&t, None).unwrap();
         }
         drop(e);
+        d
+    }
+
+    fn at(h: i64, m: i64) -> i64 {
+        date::parse_instant("2026-09-23T00:00:00+00:00").unwrap() + (h * 60 + m) * 60_000
+    }
+
+    #[test]
+    fn a_pause_holds_whoever_asks() {
         let zone = Zone::utc();
-        let at = |h: i64, m: i64| date::parse_instant("2026-09-23T00:00:00+00:00").unwrap() + (h * 60 + m) * 60_000;
+        let six = tasks(&[("a", 9, Some(0)), ("b", 9, Some(0)), ("c", 9, Some(0)), ("d", 9, Some(0)), ("e", 9, Some(0)), ("f", 9, Some(0))]);
+        let (mut r, mut until, now) = (Reminders::default(), at(8, 0), at(10, 0));
+        let asked = core::cell::Cell::new(0);
+        let mut show = |_, _: &TaskData| {
+            asked.set(asked.get() + 1);
+            1
+        };
+        assert_eq!(r.look(&six, &zone, now, &mut until, &mut show), (Some(now + PAUSE_MS), true, false));
+        assert_eq!(r.look(&six, &zone, now + 1, &mut until, &mut show), (Some(now + PAUSE_MS), false, false));
+        assert_eq!(asked.get(), 5);
+        assert_eq!(r.look(&six, &zone, now + PAUSE_MS, &mut until, &mut show), (None, true, false));
+        assert_eq!((asked.get(), until), (6, now + PAUSE_MS));
+
+        // refused: asked once a minute, told once; then it is shown
+        let one = tasks(&[("a", 9, Some(0)), ("next", 18, Some(0))]);
+        let (mut r, mut until, tries, works) = (Reminders::default(), at(8, 0), core::cell::Cell::new(0), core::cell::Cell::new(false));
+        let mut show = |_, _: &TaskData| {
+            tries.set(tries.get() + 1);
+            works.get() as u32
+        };
+        assert_eq!(r.look(&one, &zone, now, &mut until, &mut show), (Some(now + WAIT_MS), true, true));
+        for ms in [1, 5000, WAIT_MS - 1] {
+            assert_eq!(r.look(&one, &zone, now + ms, &mut until, &mut show), (Some(now + WAIT_MS), false, false));
+        }
+        assert_eq!(tries.get(), 1);
+        assert_eq!(r.look(&one, &zone, now + WAIT_MS, &mut until, &mut show), (Some(now + 2 * WAIT_MS), true, false));
+        works.set(true);
+        assert_eq!(r.look(&one, &zone, now + 2 * WAIT_MS, &mut until, &mut show), (Some(at(18, 0)), true, false));
+        assert_eq!(tries.get(), 3);
+        // the clock was set back: the hold does not last for hours
+        r.hold = now + 3_600_000;
+        assert_eq!(r.look(&one, &zone, now, &mut until, &mut show), (Some(at(18, 0)), false, false));
+    }
+
+    #[test]
+    fn each_reminder_rings_once_in_its_window() {
+        let zone = Zone::utc();
+        let d = tasks(&[("late", 12, Some(0)), ("early", 11, Some(60)), ("next", 18, Some(15)), ("none", 11, None)]);
         let names = |from, to| due(&d, &zone, from, to).0.iter().map(|r| r.2.title.clone()).collect::<Vec<_>>();
         assert_eq!(names(at(9, 0), at(12, 0)), ["early", "late"]);
         assert_eq!(names(at(10, 0), at(12, 0)), ["late"]);
