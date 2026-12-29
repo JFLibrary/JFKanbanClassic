@@ -18,7 +18,7 @@ const ID_TAB: u32 = ID; // .. + 2
 const ID_PAGE: u32 = ID + 10; // .. + 2
 const ID_OPEN: u32 = ID + 20;
 const ID_CREATE: u32 = ID + 21;
-const ID_RELEASES: u32 = ID + 22;
+const ID_SITE: u32 = ID + 22;
 const ID_PRIVACY: u32 = ID + 23;
 const ID_LANGUAGE: u32 = ID + 24;
 const ID_THEME: u32 = ID + 25;
@@ -28,8 +28,11 @@ const ID_NAME: u32 = ID + 28;
 const ID_NEW: u32 = ID + 29;
 const ID_RENAME: u32 = ID + 30;
 const ID_DELETE: u32 = ID + 31;
+const ID_ISSUES: u32 = ID + 32;
 
-const RELEASES: &str = "https://github.com/JFLibrary/JFKanbanClassic/releases";
+const SITE: &str = "https://kanban.jfreund.org";
+const SITE_DE: &str = "https://kanban.jfreund.org/de";
+const ISSUES: &str = "https://github.com/JFLibrary/JFKanbanClassic/issues";
 const PRIVACY: &str = "https://github.com/JFLibrary/JFKanbanClassic/blob/main/PRIVACY.md";
 
 #[derive(Default)]
@@ -130,10 +133,15 @@ impl Kanban {
         }
         heading(ui, t("App updates"));
         paragraph(ui, TS_BODY, &tf("Installed version: {0}", &[VERSION]));
-        paragraph(ui, TS_BODY, t("New versions are published on the project's releases page."));
+        paragraph(ui, TS_BODY, t("New versions are published at kanban.jfreund.org."));
         left(ui);
-        if ui.button(ID_RELEASES, t("Open releases page")) & EV_ACT != 0 {
-            ui.open_url(RELEASES);
+        if ui.button(ID_SITE, t("Open website")) & EV_ACT != 0 {
+            ui.open_url(if LANGUAGES[lang::current()].0 == "de" { SITE_DE } else { SITE });
+        }
+        ui.box_end();
+        left(ui);
+        if ui.link(ID_ISSUES, t("Report a bug on GitHub"), TS_BODY) & EV_ACT != 0 {
+            ui.open_url(ISSUES);
         }
         ui.box_end();
         left(ui);

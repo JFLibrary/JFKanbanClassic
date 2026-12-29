@@ -494,7 +494,7 @@ impl Kanban {
 
     fn column_menu(&mut self, ui: &mut Ui, v: &View, k: usize, b: [i32; 4]) {
         let id = v.columns[k].id;
-        self.menu_open(ui, Some((b[0], b[1] + b[3])), alloc::vec![
+        self.menu_open(ui, Some(b), alloc::vec![
             (t("Move left").into(), k > 0, 0, Do::MoveColumn(id, k as i64 - 1)),
             (t("Move right").into(), k + 1 < v.columns.len(), 0, Do::MoveColumn(id, k as i64 + 1)),
             (t("Edit column").into(), true, 0, Do::EditColumn(id)),

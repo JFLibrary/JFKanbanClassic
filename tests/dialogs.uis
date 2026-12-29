@@ -43,6 +43,9 @@ expect text:"0 tasks" exists
 
 click "Board actions"
 wait 20
+# centred below its button
+expect button:"Board actions" rect 1292 44 44 32
+expect menuitem:"Edit board" rect 1241 84 147 32
 click menuitem:"Edit board"
 wait 50
 expect dialog:"Edit board" exists

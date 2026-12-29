@@ -32,7 +32,8 @@ screen and keep them in its notification list, according to your settings.
 
 ## Links and removal
 
-*Open releases page* and *Privacy policy* open your browser at GitHub, whose
+*Open website* opens kanban.jfreund.org in your browser; its [privacy policy](https://jfreund.org/privacy)
+applies there. *Report a bug on GitHub* and *Privacy policy* open your browser at GitHub, whose
 [privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)
 applies to the visit. Do not post personal workspace files in public issues.
 

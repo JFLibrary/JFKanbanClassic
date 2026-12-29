@@ -69,6 +69,9 @@ wait 50
 expect listitem:"Find a desk lamp, Low priority" rect 967 * 278 *
 click "Backlog column actions"
 wait 20
+# centred below its button
+expect button:"Backlog column actions" rect 410 158 36 27
+expect menuitem:"Move left" rect 358 193 140 32
 click menuitem:"Move left"
 sync
 wait 50
