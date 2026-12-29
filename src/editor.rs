@@ -183,7 +183,8 @@ impl TaskEditor {
         (data, self.original.clone())
     }
 
-    fn add_tag(&mut self) {
+    /// the tag that was typed joins the others
+    pub fn add_tag(&mut self) {
         let tag = self.tag.trim();
         if !tag.is_empty() && !self.data.tags.iter().any(|t| t == tag) {
             self.data.tags.push(tag.into());

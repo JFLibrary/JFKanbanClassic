@@ -1,7 +1,7 @@
 // prefs -- what this device remembers: the data file, language, theme, the selected board, the
 // collapsed columns.  A JSON file of the app's own folder; nothing of it is in the data file.
 
-use alloc::collections::BTreeSet;
+use alloc::collections::{BTreeMap, BTreeSet};
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
@@ -27,8 +27,30 @@ pub struct Prefs {
     /// None: all boards; the empty id: those without a group
     pub group: Option<Guid>,
     pub collapsed: BTreeSet<Guid>,
-    /// until when reminders have been shown (ms since 1970; 0: never)
-    pub reminded: i64,
+    /// what reminders have been shown, for each workspace
+    pub reminded: BTreeMap<Guid, Reminded>,
+}
+
+/// until when reminders of a workspace have been shown
+#[derive(Clone, Debug, PartialEq, Default)]
+pub struct Reminded {
+    /// ms since 1970; 0: never
+    pub until: i64,
+    /// shown already although they are later (others of the same time are still to come)
+    pub rang: Vec<(i64, Guid)>,
+}
+
+impl Reminded {
+    fn read(v: &Value) -> Option<Reminded> {
+        let rang = v.get("Shown").and_then(Value::as_array).unwrap_or(&[]).iter();
+        let rang = rang.filter_map(|r| Some((r.get("At")?.as_i64()?, Guid::parse(r.get("Task")?.as_str()?)?))).collect();
+        Some(Reminded { until: v.get("Until")?.as_i64()?, rang })
+    }
+
+    fn write(&self) -> Value {
+        let rang = self.rang.iter().map(|(at, id)| Value::object([("At", Value::i64(*at)), ("Task", Value::String(id.to_string()))]));
+        Value::object([("Until", Value::i64(self.until)), ("Shown", Value::Array(rang.collect()))])
+    }
 }
 
 fn opt(v: &Option<Guid>) -> Value {
@@ -58,7 +80,13 @@ impl Prefs {
                 .iter()
                 .filter_map(|g| g.as_str().and_then(Guid::parse))
                 .collect(),
-            reminded: root.get("RemindedUntil").and_then(Value::as_i64).unwrap_or(0),
+            reminded: root
+                .get("Reminded")
+                .and_then(Value::as_array)
+                .unwrap_or(&[])
+                .iter()
+                .filter_map(|r| Some((Guid::parse(r.get("Workspace")?.as_str()?)?, Reminded::read(r.get("Reminders")?)?)))
+                .collect(),
             path,
         }
     }
@@ -66,6 +94,7 @@ impl Prefs {
     /// false: the file could not be written
     pub fn save(&self) -> bool {
         let collapsed: Vec<Value> = self.collapsed.iter().map(|g| Value::String(g.to_string())).collect();
+        let reminded = self.reminded.iter().map(|(id, r)| Value::object([("Workspace", Value::String(id.to_string())), ("Reminders", r.write())]));
         let v = Value::object([
             ("DeviceId", Value::String(self.device.to_string())),
             ("FilePath", self.file.as_ref().map_or(Value::Null, |s| Value::string(s.as_str()))),
@@ -76,7 +105,7 @@ impl Prefs {
             ("GroupWorkspaceId", opt(&self.group_workspace)),
             ("SelectedGroup", opt(&self.group)),
             ("CollapsedColumns", Value::Array(collapsed)),
-            ("RemindedUntil", Value::i64(self.reminded)),
+            ("Reminded", Value::Array(reminded.collect())),
         ]);
         plat::mkdir(plat::fs::parent(&self.path));
         json::stringify_pretty(&v, Limits::default(), 2).is_ok_and(|s| plat::write_file(&self.path, s.as_bytes()))
@@ -93,7 +122,9 @@ mod tests {
         let mut p = Prefs::load(&dir);
         assert!(!p.groups && p.theme == "system" && p.file.is_none());
         p.file = Some("C:\\Ä \"x\".json".into());
-        (p.groups, p.group, p.group_workspace, p.reminded) = (true, Some(Guid::EMPTY), Some(Guid::new()), 1_790_000_000_000);
+        (p.groups, p.group, p.group_workspace) = (true, Some(Guid::EMPTY), Some(Guid::new()));
+        p.reminded.insert(Guid::new(), Reminded { until: 1_790_000_000_000, rang: Vec::new() });
+        p.reminded.insert(Guid::new(), Reminded { until: 5, rang: alloc::vec![(6, Guid::new()), (6, Guid::new())] });
         p.collapsed.insert(Guid::new());
         assert!(p.save());
         assert_eq!(Prefs::load(&dir), p);

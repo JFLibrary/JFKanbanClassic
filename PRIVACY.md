@@ -15,7 +15,7 @@ To take in the copies a sync client may create, the app also reads the other `.j
 your data file. Files that do not belong to the same workspace are ignored.
 
 The app's own folder holds `preferences.json` (the selected path, language, theme, board and group selection,
-collapsed columns, until when reminders were shown, and a random device identifier used to reconcile edits)
+collapsed columns, which reminders were shown, and a random device identifier used to reconcile edits)
 and **Recovery**: a local copy of the workspace and which file belongs to it. It is
 `%LOCALAPPDATA%\KanbanTasker` on Windows, `~/.local/share/KanbanTasker` on Linux and
 `~/Library/Application Support/KanbanTasker` on macOS; started with `--config DIR`, the app uses `DIR`

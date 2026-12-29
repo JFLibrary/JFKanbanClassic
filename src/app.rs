@@ -190,10 +190,25 @@ fn profile() -> String {
 }
 
 fn local_zone() -> Zone {
-    if let Some(z) = plat::fs::local_zone_id().and_then(|id| Zone::by_name(&id).or_else(|| Zone::from_windows(&id))) {
-        return z;
+    let Some(id) = plat::fs::local_zone_id() else { return Zone::utc() };
+    zone_named(&id).or_else(|| zone_of_system(&id)).unwrap_or_else(Zone::utc)
+}
+
+// "Europe/Berlin", or "win:W. Europe Standard Time" on Windows
+fn zone_named(id: &str) -> Option<Zone> {
+    match id.strip_prefix("win:") {
+        Some(key) => Zone::from_windows(key),
+        None => Zone::by_name(id),
     }
-    Zone::utc()
+}
+
+// an older name the library's table does not have ("Europe/Kiev"): the system's own file
+fn zone_of_system(id: &str) -> Option<Zone> {
+    if cfg!(windows) || id.contains("..") {
+        return None;
+    }
+    let data = plat::read_file(&format!("/usr/share/zoneinfo/{id}")).or_else(|| plat::read_file("/etc/localtime"))?;
+    Zone::from_tzif(id, &data)
 }
 
 impl Kanban {
@@ -326,7 +341,7 @@ impl Kanban {
                 self.dialog.failed(&e.msg);
                 self.quit = false; // what was entered is not stored: the window stays too
             }
-            (Then::Started, _) => {}
+            (Then::Started, _) => self.told_aside(),
             (Then::Opened, r) => {
                 // (also a valid file that could not be merged with a copy beside it, or not be
                 // written: the store has it open and says so)
@@ -339,8 +354,9 @@ impl Kanban {
                         self.error("The settings could not be saved.");
                     }
                 }
-                if let Err(e) = r {
-                    self.error(&e.msg);
+                match r {
+                    Err(e) => self.error(&e.msg),
+                    Ok(()) => self.told_aside(),
                 }
             }
             (_, Err(e)) => self.error(&e.msg),
@@ -361,6 +377,13 @@ impl Kanban {
         if self.quit {
             self.quit = false;
             self.run(ui, Do::Quit);
+        }
+    }
+
+    // a damaged recovery copy was set aside while the file was opened
+    fn told_aside(&mut self) {
+        if self.store.set_aside() {
+            self.error("The local recovery copy was damaged. It was set aside, and the data file was opened without it.");
         }
     }
 
@@ -447,13 +470,27 @@ impl Kanban {
 
     fn remind(&mut self, ui: &mut Ui) {
         let Some(d) = self.snap.doc.clone() else { return };
-        let (shown, refused) = self.reminders.update(ui, &d, &self.zone, &mut self.prefs.reminded);
+        let (shown, refused) = self.reminders.update(ui, &d, &self.zone, self.prefs.reminded.entry(d.id).or_default());
         if shown {
             self.prefs.save(); // not again after a crash
         }
         if refused && self.bar.is_none() {
             self.error("The reminder could not be shown. Check your system's notification settings.");
         }
+    }
+
+    // looks at the file first and then for reminders (UIC_WAKE): one that came from another device
+    // while the computer slept must not count as shown
+    fn refresh_and_remind(&mut self, ui: &mut Ui) {
+        if ui.headless() {
+            return self.remind(ui);
+        }
+        let store = self.store.clone();
+        ui.spawn(async move {
+            spawn_blocking(move || store.refresh()).await;
+            plat::wake();
+        })
+        .detach();
     }
 
     fn rebuild(&mut self, ui: &mut Ui) {
@@ -561,7 +598,11 @@ impl Kanban {
                     self.confirm(t("Delete board?"), text, t("Delete"), Do::DeleteBoardNow(b.id));
                 }
             }
-            Do::DeleteBoardNow(id) => self.commit(ui, Then::CloseEditor, move |e, _| e.delete_board(id)),
+            Do::DeleteBoardNow(id) => {
+                // (a draft of another board stays: its own may have been deleted elsewhere)
+                let then = if self.editor.open && self.editor.board == id { Then::CloseEditor } else { Then::Nothing };
+                self.commit(ui, then, move |e, _| e.delete_board(id));
+            }
             Do::NewColumn => self.column_dialog(ui, None),
             Do::EditColumn(id) => self.column_dialog(ui, Some(id)),
             Do::MoveColumn(id, to) => {
@@ -624,6 +665,7 @@ impl Kanban {
                 self.commit(ui, then, move |e, _| e.delete_task(id));
             }
             Do::SaveTask => {
+                self.editor.add_tag(); // (typed, but not confirmed with Enter)
                 let (data, original) = self.editor.result();
                 self.commit(ui, Then::SaveTask, move |e, _| e.save_task(&data, original.as_ref()).map(|_| ()));
             }
@@ -989,14 +1031,19 @@ impl App for Kanban {
                 return false;
             }
             UIC_WAKE => {
-                if self.busy.is_none() && self.pull(ui) {
-                    self.render(ui);
-                    self.dialog_refresh();
+                // (a running action renders, and reminds, when it is done)
+                if self.busy.is_none() {
+                    if self.pull(ui) {
+                        self.render(ui);
+                        self.dialog_refresh();
+                    } else {
+                        self.remind(ui);
+                    }
                 }
             }
             UIC_TIMER => match arg {
                 TIMER_DRAG => self.drag_tick(ui),
-                TIMER_REMIND => self.remind(ui),
+                TIMER_REMIND => self.refresh_and_remind(ui),
                 TIMER_TIP | TIMER_BUSY => ui.invalidate(),
                 _ => return false,
             },
@@ -1006,17 +1053,12 @@ impl App for Kanban {
                     self.save_prefs();
                     return true;
                 }
-                // back in front, or awake again: take in what changed meanwhile
-                let store = self.store.clone();
-                if !ui.headless() {
-                    ui.spawn(async move {
-                        if spawn_blocking(move || store.refresh()).await {
-                            plat::wake();
-                        }
-                    })
-                    .detach();
+                // back in front, or awake again: take in what changed meanwhile, the time zone too
+                self.zone = local_zone();
+                if self.editor.open {
+                    self.editor.labels(&self.zone);
                 }
-                self.remind(ui);
+                self.refresh_and_remind(ui);
             }
             UIC_NOTE => {
                 ui.bring_to_front();
@@ -1069,6 +1111,25 @@ impl App for Kanban {
 const CMD_DAY: u32 = 8;
 /// test scripts: `cmd 9` looks at the data file, as the monitor does
 const CMD_REFRESH: u32 = 9;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use jflib::datetime::Civil;
+
+    #[test]
+    fn the_systems_zone_is_found_by_its_name() {
+        // Windows' name comes with a prefix
+        let hour = |z: Zone| z.from_local(&Civil::new(2026, 7, 1, 12, 0, 0)).earliest().as_millis() / 3_600_000 % 24;
+        assert_eq!(hour(zone_named("win:W. Europe Standard Time").unwrap()), 10);
+        assert_eq!(hour(zone_named("Europe/Berlin").unwrap()), 10);
+        assert!(zone_named("win:Nowhere").is_none() && zone_named("Europe/Kiev").is_none());
+        if plat::file_exists("/usr/share/zoneinfo/Europe/Kiev") == 1 {
+            assert_eq!(hour(zone_of_system("Europe/Kiev").unwrap()), 9);
+        }
+        assert!(zone_of_system("../../../etc/passwd").is_none());
+    }
+}
 
 /// a wrapped text and its error below, in dialogs
 pub fn error_line(ui: &mut Ui, message: &str) {

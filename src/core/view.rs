@@ -1,5 +1,6 @@
 // view -- the live part of a document, in the order the user sees
 
+use alloc::collections::BTreeMap;
 use alloc::vec::Vec;
 
 use super::doc::{Document, Entity, field};
@@ -68,8 +69,8 @@ pub fn task(d: &Document, id: Guid) -> Option<&Entity> {
 
 // the entries in the order of the list, the others (created elsewhere meanwhile) after them by age
 fn ordered<'a>(items: impl Iterator<Item = &'a Entity>, order: &[Guid]) -> Vec<&'a Entity> {
-    let mut v: Vec<(usize, &Entity)> =
-        items.map(|e| (order.iter().position(|id| *id == e.id).unwrap_or(usize::MAX), e)).collect();
+    let at: BTreeMap<Guid, usize> = order.iter().enumerate().rev().map(|(k, id)| (*id, k)).collect(); // (the first place counts)
+    let mut v: Vec<(usize, &Entity)> = items.map(|e| (at.get(&e.id).copied().unwrap_or(usize::MAX), e)).collect();
     v.sort_by_key(|(k, e)| (*k, e.created, e.id));
     v.into_iter().map(|(_, e)| e).collect()
 }

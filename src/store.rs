@@ -17,6 +17,7 @@ use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::sync::Arc;
 use alloc::vec::Vec;
+use core::sync::atomic::{AtomicBool, Ordering::Relaxed};
 
 use jflib::crypto::sha2::sha256;
 use jflib::plat;
@@ -67,6 +68,8 @@ pub struct Store {
     inner: Mutex<Inner>,
     // the snapshot after the last action: the UI never waits for a disk
     shown: Mutex<Snapshot>,
+    // a damaged recovery copy was set aside
+    aside: AtomicBool,
 }
 
 struct Inner {
@@ -75,7 +78,7 @@ struct Inner {
     siblings: BTreeMap<String, Sibling>,
     // the recovery copy as last written or read
     recovery: Option<[u8; 32]>,
-    // size and time of the data file and its siblings at the last successful reconciliation
+    // size and time of the data file and its siblings at the last reconciliation
     seen: Vec<(String, u64, i64)>,
     // the time of the data file's folder then
     folder: i64,
@@ -144,9 +147,35 @@ pub fn full_path_in(cwd: &str, path: &str) -> String {
     if path.contains("://") {
         return String::from(path);
     }
-    let absolute = path.starts_with(['/', '\\']) || path.as_bytes().get(1) == Some(&b':');
+    let absolute = path.starts_with('/') || cfg!(windows) && (path.starts_with('\\') || path.as_bytes().get(1) == Some(&b':'));
     let p = if absolute { String::from(path) } else { plat::fs::join(cwd, path) };
-    if cfg!(windows) { p.replace('/', "\\") } else { p }
+    normal(&p, cfg!(windows))
+}
+
+// without "." and "..", as .NET's Path.GetFullPath
+fn normal(path: &str, windows: bool) -> String {
+    let p = if windows { path.replace('/', "\\") } else { String::from(path) };
+    let sep = if windows { "\\" } else { "/" };
+    // what ".." does not leave: the server and its share, or the drive
+    let (lead, keep) = match () {
+        _ if windows && p.starts_with("\\\\") => ("\\\\", 2),
+        _ if p.starts_with(sep) => (sep, 0),
+        _ => ("", 1),
+    };
+    let mut parts: Vec<&str> = Vec::new();
+    for part in p.split(sep) {
+        match part {
+            "" | "." => {}
+            ".." if parts.len() > keep => _ = parts.pop(),
+            ".." => {}
+            _ => parts.push(part),
+        }
+    }
+    let mut out = format!("{lead}{}", parts.join(sep));
+    if windows && keep == 1 && parts.len() == 1 {
+        out.push_str(sep);
+    }
+    out
 }
 
 impl Store {
@@ -159,12 +188,21 @@ impl Store {
         let show = Snapshot { message: String::from("No data file open."), ..Snapshot::default() };
         let inner = Inner { clock, show, siblings: BTreeMap::new(), recovery: None, seen: Vec::new(), folder: 0, checks: 0 };
         let dir = full_path(dir);
-        plat::mkdir(&dir); // (a failure shows with the first write)
-        Store { dir, shown: Mutex::new(inner.show.clone()), inner: Mutex::new(inner) }
+        // a folder of the user alone; where the system cannot promise that (a share, a stick), an
+        // ordinary one (a failure shows with the first write)
+        if !plat::fs::mkdir_private(&dir) {
+            plat::mkdir(&dir);
+        }
+        Store { dir, shown: Mutex::new(inner.show.clone()), inner: Mutex::new(inner), aside: AtomicBool::new(false) }
     }
 
     pub fn snapshot(&self) -> Snapshot {
         self.shown.lock().clone()
+    }
+
+    /// whether a damaged recovery copy was set aside since the last call
+    pub fn set_aside(&self) -> bool {
+        self.aside.swap(false, Relaxed)
     }
 
     fn publish(&self, s: &Inner) {
@@ -175,7 +213,8 @@ impl Store {
     pub fn create(&self, path: &str) -> Result<()> {
         let mut s = self.inner.lock();
         let r = self.create_in(&mut s, path);
-        if let Err(e) = &r {
+        // (a workspace that is open stays as it is: the caller reports what failed)
+        if let (Err(e), None) = (&r, &s.show.doc) {
             s.status(State::Error, &e.msg);
         }
         self.publish(&s);
@@ -201,8 +240,10 @@ impl Store {
 
     pub fn open(&self, path: &str) -> Result<()> {
         let mut s = self.inner.lock();
+        let before = s.show.doc.clone().map(|_| s.show.path.clone());
         let r = self.open_in(&mut s, path);
-        if let Err(e) = &r {
+        // (the same for a file that could not be opened)
+        if let (Err(e), false) = (&r, before == Some(s.show.path.clone())) {
             if s.show.doc.is_none() {
                 self.load_last_good(&mut s, path);
             }
@@ -221,9 +262,21 @@ impl Store {
         let mut doc = text::parse(&read(&path)?)?;
         let recovery = self.recovery_path(doc.id);
         if plat::file_exists(&recovery) == 1 {
-            doc = merge(&doc, &text::parse(&read(&recovery)?)?)?;
+            match text::parse(&read(&recovery)?) {
+                Ok(r) => doc = merge(&doc, &r)?,
+                // a newer app wrote it: nothing for this one to touch
+                Err(e) if e.msg == text::NEWER => return Err(e),
+                // damaged: kept under another name, so that it does not lock the file out
+                Err(e) => {
+                    let aside = plat::fs::join(&self.dir, &format!("{}.damaged-{}.json", doc.id.simple(), now_ms()));
+                    if !plat::rename(&recovery, &aside) {
+                        return Err(e);
+                    }
+                    self.aside.store(true, Relaxed);
+                }
+            }
         }
-        // the open workspace changes only once the file and its recovery copy are valid
+        // the open workspace changes only once the file is valid
         self.remember_path(&path, doc.id)?;
         s.set_workspace(path, doc);
         self.reconcile(s)
@@ -321,11 +374,25 @@ impl Store {
             match self.reconcile_once(s) {
                 Err(e) if e.msg == WRITE_FAILED => match tries.next() {
                     Some(ms) => plat::sleep_ms(*ms),
-                    None => return Err(e),
+                    None => {
+                        self.looked(s);
+                        return Err(e);
+                    }
                 },
-                r => return r,
+                r => {
+                    if r.is_err() {
+                        self.looked(s);
+                    }
+                    return r;
+                }
             }
         }
+    }
+
+    // after a failure: the monitor tries again at its usual pace, or when the file changes
+    fn looked(&self, s: &mut Inner) {
+        s.seen = s.look();
+        s.folder = s.show.path.as_ref().map_or(0, |p| folder_time(p));
     }
 
     fn reconcile_once(&self, s: &mut Inner) -> Result<()> {
@@ -409,11 +476,32 @@ impl Store {
 
     fn check_path(&self, path: &str) -> Result<String> {
         let path = full_path(path);
-        let inside = path.strip_prefix(&self.dir).is_some_and(|r| r.starts_with(['/', '\\']));
-        if inside {
+        if self.holds(&path) {
             return Err(Error::data("Choose a data file outside the application's private recovery directory."));
         }
         Ok(path)
+    }
+}
+
+impl Store {
+    // whether a file lies in the folder of the recovery copies, also under another name of it
+    fn holds(&self, path: &str) -> bool {
+        let same_case = |s: &str| if cfg!(windows) { s.to_lowercase() } else { String::from(s) };
+        if same_case(path).strip_prefix(&same_case(&self.dir)).is_some_and(|r| r.starts_with(['/', '\\'])) {
+            return true;
+        }
+        let Some(own) = plat::dev_ino(&self.dir).filter(|_| has_folder(path)) else { return false };
+        let mut at = path;
+        loop {
+            let up = plat::fs::parent(at);
+            if up.is_empty() || up == at {
+                return false;
+            }
+            if plat::dev_ino(up) == Some(own) {
+                return true;
+            }
+            at = up;
+        }
     }
 }
 

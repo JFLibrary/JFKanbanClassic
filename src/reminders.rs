@@ -1,7 +1,7 @@
 // reminders -- system notifications for tasks with a due time.  The .NET edition hands them to
 // Windows ahead of time; other systems have no such schedule, so the app rings itself while it is
-// open and catches up on what came due while it was closed.  `until` (in the preferences) is up to
-// when reminders have been shown on this device.
+// open and catches up on what came due while it was closed.  The preferences keep for each
+// workspace up to when its reminders have been shown on this device.
 
 use alloc::vec::Vec;
 
@@ -11,6 +11,7 @@ use jflib::ui::Ui;
 use crate::core::{Document, Guid, TaskData, date, doc::now_ms, view};
 use crate::fields::lines_of;
 use crate::lang::{self, tf};
+use crate::prefs::Reminded;
 
 pub const TIMER_REMIND: u32 = 13;
 /// what is older than this is not shown any more after a start
@@ -25,8 +26,6 @@ const WAIT_MS: i64 = 60_000;
 #[derive(Default)]
 pub struct Reminders {
     shown: Vec<(u32, Guid)>,
-    /// shown although `until` is not past them (another one of the same time is still to come)
-    rang: Vec<(i64, Guid)>,
     /// the system refused the last one
     refused: bool,
     /// nothing is shown before this time, whoever asks (a pause, or a refusal)
@@ -61,11 +60,11 @@ fn due(d: &Document, zone: &Zone, from: i64, to: i64) -> (Vec<(i64, i64, TaskDat
 
 impl Reminders {
     // shows what is due, oldest first
-    fn ring(&mut self, list: &[(i64, i64, TaskData)], show: &mut dyn FnMut(i64, &TaskData) -> u32) -> Rung {
-        self.rang.retain(|r| list.iter().any(|(at, _, t)| (*at, t.id) == *r));
+    fn ring(&mut self, list: &[(i64, i64, TaskData)], rang: &mut Vec<(i64, Guid)>, show: &mut dyn FnMut(i64, &TaskData) -> u32) -> Rung {
+        rang.retain(|r| list.iter().any(|(at, _, t)| (*at, t.id) == *r));
         let mut n = 0;
         for (at, due, t) in list {
-            if self.rang.contains(&(*at, t.id)) {
+            if rang.contains(&(*at, t.id)) {
                 continue;
             }
             if n == MANY {
@@ -76,7 +75,7 @@ impl Reminders {
                 return Rung::Refused(at - 1);
             }
             self.shown.push((note, t.id));
-            self.rang.push((*at, t.id));
+            rang.push((*at, t.id));
             n += 1;
         }
         Rung::All
@@ -84,9 +83,9 @@ impl Reminders {
 
     /// shows what is due and waits for the next -> (`until` went on because something was due, the
     /// system refuses notifications: told once)
-    pub fn update(&mut self, ui: &mut Ui, d: &Document, zone: &Zone, until: &mut i64) -> (bool, bool) {
+    pub fn update(&mut self, ui: &mut Ui, d: &Document, zone: &Zone, done: &mut Reminded) -> (bool, bool) {
         let now = now_ms();
-        let (again, shown, news) = self.look(d, zone, now, until, &mut |due, t| {
+        let (again, shown, news) = self.look(d, zone, now, done, &mut |due, t| {
             let mut body = lines_of(&t.description);
             if !body.trim().is_empty() {
                 body.push('\n');
@@ -106,23 +105,24 @@ impl Reminders {
         d: &Document,
         zone: &Zone,
         now: i64,
-        until: &mut i64,
+        done: &mut Reminded,
         show: &mut dyn FnMut(i64, &TaskData) -> u32,
     ) -> (Option<i64>, bool, bool) {
-        if *until == 0 || *until > now + WAIT_MS {
-            *until = now; // the first start, or the clock was set back
+        if done.until == 0 || done.until > now + WAIT_MS {
+            done.until = now; // the first start, or the clock was set back
         }
         // (every change of the board and every return to the window asks too)
         if now < self.hold && self.hold <= now + WAIT_MS {
             return (Some(self.hold), false, false);
         }
-        let (list, next) = due(d, zone, (*until).max(now - OLD_MS), now);
-        let rung = self.ring(&list, show);
-        (*until, self.hold) = match rung {
+        let (list, next) = due(d, zone, done.until.max(now - OLD_MS), now);
+        let rung = self.ring(&list, &mut done.rang, show);
+        (done.until, self.hold) = match rung {
             Rung::All => (now, 0),
             Rung::More(at) => (at, now + PAUSE_MS),
             Rung::Refused(at) => (at, now + WAIT_MS),
         };
+        done.rang.retain(|r| r.0 > done.until);
         let again = if self.hold != 0 { Some(self.hold) } else { next };
         let refused = matches!(rung, Rung::Refused(_));
         let news = refused && !self.refused;
@@ -174,7 +174,8 @@ mod tests {
     fn a_pause_holds_whoever_asks() {
         let zone = Zone::utc();
         let six = tasks(&[("a", 9, Some(0)), ("b", 9, Some(0)), ("c", 9, Some(0)), ("d", 9, Some(0)), ("e", 9, Some(0)), ("f", 9, Some(0))]);
-        let (mut r, mut until, now) = (Reminders::default(), at(8, 0), at(10, 0));
+        let from = |until| Reminded { until, rang: Vec::new() };
+        let (mut r, mut until, now) = (Reminders::default(), from(at(8, 0)), at(10, 0));
         let asked = core::cell::Cell::new(0);
         let mut show = |_, _: &TaskData| {
             asked.set(asked.get() + 1);
@@ -183,12 +184,18 @@ mod tests {
         assert_eq!(r.look(&six, &zone, now, &mut until, &mut show), (Some(now + PAUSE_MS), true, false));
         assert_eq!(r.look(&six, &zone, now + 1, &mut until, &mut show), (Some(now + PAUSE_MS), false, false));
         assert_eq!(asked.get(), 5);
+        // five of the same time: the file knows which, so that a new start shows the sixth alone
+        assert_eq!((until.until, until.rang.len()), (at(9, 0) - 1, 5));
+        assert_eq!(Reminders::default().look(&six, &zone, now + 2, &mut until.clone(), &mut |_, t| {
+            assert!(!until.rang.iter().any(|r| r.1 == t.id));
+            1
+        }), (None, true, false));
         assert_eq!(r.look(&six, &zone, now + PAUSE_MS, &mut until, &mut show), (None, true, false));
-        assert_eq!((asked.get(), until), (6, now + PAUSE_MS));
+        assert_eq!((asked.get(), &until), (6, &from(now + PAUSE_MS)));
 
         // refused: asked once a minute, told once; then it is shown
         let one = tasks(&[("a", 9, Some(0)), ("next", 18, Some(0))]);
-        let (mut r, mut until, tries, works) = (Reminders::default(), at(8, 0), core::cell::Cell::new(0), core::cell::Cell::new(false));
+        let (mut r, mut until, tries, works) = (Reminders::default(), from(at(8, 0)), core::cell::Cell::new(0), core::cell::Cell::new(false));
         let mut show = |_, _: &TaskData| {
             tries.set(tries.get() + 1);
             works.get() as u32
@@ -228,13 +235,13 @@ mod tests {
     fn many_missed_reminders_come_in_turns_and_each_once() {
         // eight, six of them at the same time
         let times = [10, 20, 20, 20, 20, 20, 20, 30];
-        let (mut r, mut seen) = (Reminders::default(), Vec::new());
+        let (mut r, mut rang, mut seen) = (Reminders::default(), Vec::new(), Vec::new());
         let mut show = |_, t: &TaskData| {
             seen.push(t.id);
             seen.len() as u32
         };
-        assert_eq!(r.ring(&list(&times, 0), &mut show), Rung::More(19));
-        assert_eq!(r.ring(&list(&times, 19), &mut show), Rung::All);
+        assert_eq!(r.ring(&list(&times, 0), &mut rang, &mut show), Rung::More(19));
+        assert_eq!(r.ring(&list(&times, 19), &mut rang, &mut show), Rung::All);
         assert_eq!(seen, (1..=8).map(Guid::of).collect::<Vec<_>>());
         assert_eq!(r.clicked(8), Some(Guid::of(8)));
     }
@@ -242,10 +249,10 @@ mod tests {
     #[test]
     fn a_refused_reminder_comes_again_and_the_shown_ones_do_not() {
         let times = [10, 20, 20, 30];
-        let (mut r, mut seen, mut works) = (Reminders::default(), Vec::new(), false);
+        let (mut r, mut rang, mut seen, mut works) = (Reminders::default(), Vec::new(), Vec::new(), false);
         for expect in [Rung::Refused(19), Rung::All] {
             let from = if works { 19 } else { 0 };
-            let got = r.ring(&list(&times, from), &mut |_, t| {
+            let got = r.ring(&list(&times, from), &mut rang, &mut |_, t| {
                 if !works && t.id == Guid::of(3) {
                     return 0;
                 }

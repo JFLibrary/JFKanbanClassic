@@ -358,7 +358,8 @@ impl Kanban {
     fn manage_ui(&mut self, ui: &mut Ui, id: u32, open: &Shared<i32>, m: &mut Manage) {
         if ui.dialog_begin(id, t("Manage boards"), open) {
             ui.next_size(360, 0);
-            ui.box_begin(0, BOX_V, 12);
+            // (while boards are deleted the selection stays what was sent)
+            ui.box_begin(0, BOX_V | if self.saving(true) { BOX_DISABLED } else { 0 }, 12);
             paragraph(ui, TS_BODY, t("Select boards to delete, including all their tasks."));
             ui.next_size(0, (m.boards.len() as i32 * 36).clamp(36, 400.min(ui.client_size().1 - 280).max(72)));
             ui.scroll_begin(ID_LIST, SC_V);

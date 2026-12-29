@@ -89,6 +89,100 @@ fn create_refuses_a_file_with_data_and_takes_an_empty_one() {
 }
 
 #[test]
+fn paths_are_compared_without_detours() {
+    let unix = |p| normal(p, false);
+    assert_eq!(unix("/a/./b//../c/x.json"), "/a/c/x.json");
+    assert_eq!(unix("/../x\\y.json"), "/x\\y.json");
+    let win = |p| normal(p, true);
+    assert_eq!(win("C:/a/./b/../x.json"), "C:\\a\\x.json");
+    assert_eq!(win("C:\\..\\..\\x.json"), "C:\\x.json");
+    assert_eq!(win("C:\\a\\.."), "C:\\");
+    assert_eq!(win("\\\\server\\share\\..\\..\\x.json"), "\\\\server\\share\\x.json");
+    assert_eq!(full_path_in("/home/me", "../you/x.json"), "/home/you/x.json");
+}
+
+#[cfg(unix)]
+#[test]
+fn the_folder_of_the_recovery_copies_is_private_under_every_name() {
+    use std::os::unix::fs::PermissionsExt;
+    let d = Dir::new();
+    // one that is there already, readable for others
+    let dir = format!("{}/recovery-1", d.0);
+    std::fs::create_dir(&dir).unwrap();
+    std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o755)).unwrap();
+    let s = seeded(&d);
+    d.store(2);
+    for n in [1, 2] {
+        assert_eq!(std::fs::metadata(format!("{}/recovery-{n}", d.0)).unwrap().permissions().mode() & 0o777, 0o700);
+    }
+    std::os::unix::fs::symlink(&dir, d.beside("link")).unwrap();
+    for p in ["recovery-1/x.json", "sync/../recovery-1/./x.json", "sync/link/x.json", "sync/link/sub/x.json"] {
+        for r in [s.create(&format!("{}/{p}", d.0)), s.open(&format!("{}/{p}", d.0))] {
+            assert!(r.unwrap_err().msg.contains("private recovery"), "{p}");
+        }
+    }
+    // the open workspace is as it was
+    assert_eq!((s.snapshot().state, s.snapshot().path), (State::Saved, Some(d.file())));
+}
+
+#[test]
+fn a_damaged_recovery_copy_does_not_lock_the_file_out() {
+    let d = Dir::new();
+    let id = {
+        let s = seeded(&d);
+        add_task(&s, "Kept");
+        doc(&s).id
+    };
+    let copy = format!("{}/recovery-1/{}.recovery.json", d.0, id.simple());
+    plat::write_file(&copy, b"{broken");
+    let s = d.store(1);
+    s.open(&d.file()).unwrap();
+    assert_eq!((count(&doc(&s)), s.snapshot().state, s.set_aside(), s.set_aside()), (1, State::Saved, true, false));
+    // it is kept, beside a new one
+    let kept = plat::fs::read_dir(&format!("{}/recovery-1", d.0)).unwrap().into_iter().find(|e| e.name.contains(".damaged-")).unwrap();
+    assert_eq!(plat::read_file(&format!("{}/recovery-1/{}", d.0, kept.name)).unwrap(), b"{broken");
+    assert!(text::parse(&plat::read_file(&copy).unwrap()).is_ok());
+    // one of a later version is left alone
+    let newer = String::from_utf8(plat::read_file(&copy).unwrap()).unwrap().replace("\"schemaVersion\": 2", "\"schemaVersion\": 3");
+    plat::write_file(&copy, newer.as_bytes());
+    let s = d.store(1);
+    assert_eq!(s.open(&d.file()).unwrap_err().msg, text::NEWER);
+    assert_eq!(plat::read_file(&copy).unwrap(), newer.as_bytes());
+}
+
+#[test]
+fn a_file_that_cannot_be_opened_leaves_the_open_one_alone() {
+    let d = Dir::new();
+    let s = seeded(&d);
+    plat::write_file(&d.beside("other.txt"), b"{broken");
+    for r in [s.open(&d.beside("other.txt")), s.open(&d.beside("none.json")), s.create(&d.beside("other.txt"))] {
+        assert!(r.is_err());
+        assert_eq!((s.snapshot().state, s.snapshot().path), (State::Saved, Some(d.file())));
+    }
+}
+
+#[test]
+fn a_missing_or_damaged_file_does_not_keep_the_monitor_busy() {
+    let d = Dir::new();
+    let s = seeded(&d);
+    let good = plat::read_file(&d.file()).unwrap();
+    for bad in [None, Some(&b"{broken"[..])] {
+        match bad {
+            None => assert!(plat::delete(&d.file())),
+            Some(b) => assert!(plat::write_file(&d.file(), b)),
+        }
+        assert!(s.stirred());
+        s.refresh();
+        assert_eq!(s.snapshot().state, State::Error);
+        assert!(!s.stirred());
+        plat::write_file(&d.file(), &good);
+        assert!(s.stirred());
+        s.refresh();
+        assert_eq!((s.snapshot().state, s.stirred()), (State::Saved, false));
+    }
+}
+
+#[test]
 fn two_devices_take_turns() {
     let d = Dir::new();
     let a = seeded(&d);

@@ -51,7 +51,9 @@ impl Settings {
     pub fn refresh(&mut self, doc: Option<&Document>) {
         self.open = doc.is_some();
         self.groups = doc.map(|d| view::groups(d).iter().map(|g| (g.id, String::from(g.name()))).collect()).unwrap_or_default();
-        if !self.groups.iter().any(|g| Some(g.0) == self.selected) {
+        let gone = !self.groups.iter().any(|g| Some(g.0) == self.selected);
+        // (without a selection a name may be being typed for a new group: it stays)
+        if gone && (self.selected.is_some() || self.name.is_empty()) {
             self.select(self.groups.first().map(|g| g.0));
         }
     }
@@ -291,4 +293,28 @@ fn tabs(ui: &mut Ui, sel: &mut usize) {
     }
     ui.focus_group_end();
     ui.box_end();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::core::{Clock, Editor};
+
+    #[test]
+    fn a_group_name_being_typed_survives_changes_from_outside() {
+        let mut d = Document::new();
+        let mut s = Settings { name: "Typed".into(), ..Settings::default() };
+        s.refresh(Some(&d));
+        assert_eq!((s.name.as_str(), s.selected), ("Typed", None));
+        let mut c = Clock::new(Guid::of(1));
+        let a = Editor::new(&mut d, &mut c).create_group("A").unwrap();
+        s.refresh(Some(&d));
+        assert_eq!((s.name.as_str(), s.selected), ("Typed", None));
+        // the selected one is deleted elsewhere: the next takes its place
+        s.select(Some(a));
+        let b = Editor::new(&mut d, &mut c).create_group("B").unwrap();
+        Editor::new(&mut d, &mut c).delete_group(a).unwrap();
+        s.refresh(Some(&d));
+        assert_eq!((s.name.as_str(), s.selected), ("B", Some(b)));
+    }
 }

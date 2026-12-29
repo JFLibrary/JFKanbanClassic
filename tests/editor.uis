@@ -98,3 +98,19 @@ wait 50
 expect heading:"Edit task" missing
 expect listitem:"Order shelves, High priority" missing
 expect_nowarn
+
+# a tag that was typed but not confirmed is saved too
+click listitem:"Make room for plants, Low priority"
+wait 50
+click #206
+type "typed"
+click "Save"
+sync
+wait 50
+expect heading:"Edit task" missing
+click listitem:"Make room for plants, Low priority"
+wait 50
+expect button:"typed  ×" exists
+click "Cancel"
+wait 50
+expect_nowarn

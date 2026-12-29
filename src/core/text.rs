@@ -12,6 +12,9 @@ use super::doc::{Document, Entity, MAX_MS, SCHEMA_VERSION, Stamp, TaskData, Vers
 use super::guid::Guid;
 use super::{Error, Result};
 
+/// a file of a later app
+pub const NEWER: &str = "This workspace uses an unsupported format version. Update the app before opening it.";
+
 /// the size limit of a file, read or written
 pub const MAX_BYTES: usize = 64 * 1024 * 1024;
 const LIMITS: Limits = Limits { bytes: MAX_BYTES, depth: 32, values: 16 << 20, string_bytes: MAX_BYTES, members: 4 << 20 };
@@ -43,7 +46,7 @@ pub fn parse(bytes: &[u8]) -> Result<Document> {
         }
         SCHEMA_VERSION => {}
         _ => {
-            return Err(Error::data("This workspace uses an unsupported format version. Update the app before opening it."));
+            return Err(Error::data(NEWER));
         }
     }
     root.get("groups").ok_or_else(|| missing("groups"))?;
