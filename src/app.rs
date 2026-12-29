@@ -272,9 +272,9 @@ impl Kanban {
         }
     }
 
-    /// a menu at a point (px; None: at the pointer) with rows made now: label, enabled, ML_* flags,
-    /// what it does
-    pub fn menu_open(&mut self, ui: &mut Ui, at: Option<(i32, i32)>, rows: Vec<(String, bool, u8, Do)>) {
+    /// a menu below a button (its rectangle in px, the menu centred to it; None: at the pointer)
+    /// with rows made now: label, enabled, ML_* flags, what it does
+    pub fn menu_open(&mut self, ui: &mut Ui, below: Option<[i32; 4]>, rows: Vec<(String, bool, u8, Do)>) {
         let labels: Vec<String> = rows.iter().map(|r| r.0.replace('&', "&&")).collect();
         let flags: Vec<u8> = rows.iter().map(|r| r.2).collect();
         ui.menu_list(CMD_MENU, &labels);
@@ -282,11 +282,19 @@ impl Kanban {
         for (k, r) in rows.iter().enumerate() {
             ui.cmd_state(CMD_MENU + k as u32, if r.1 { 0 } else { CF_DISABLED });
         }
-        self.menu = rows.into_iter().map(|r| r.3).collect();
-        match at {
-            Some((x, y)) => ui.menu_popup_at(&M_MENU, x, y),
+        match below {
+            Some([x, y, w, h]) => {
+                // as wide as the style makes it: the rows' paddings and icon column, the flyout's
+                // own padding.  Kept in the window, else the library flips it to the left
+                ui.ts_font(TS_BODY);
+                let text = rows.iter().map(|r| ui.text.width(&r.0)).max().unwrap_or(0);
+                let wide = (text + ui.dp(50)).max(ui.dp(120)) + 2 * ui.dp(4);
+                let x = (x + (w - wide) / 2).min(ui.fb().w - wide - ui.dp(4)).max(ui.dp(4));
+                ui.menu_popup_at(&M_MENU, x, y + h + ui.dp(4));
+            }
             None => ui.menu_popup(&M_MENU),
         }
+        self.menu = rows.into_iter().map(|r| r.3).collect();
     }
 
     pub fn error(&mut self, message: &str) {
@@ -784,7 +792,7 @@ impl Kanban {
                     ID_SETTINGS => self.run(ui, Do::Settings),
                     _ => {
                         let board = self.board.is_some();
-                        self.menu_open(ui, Some((x, y0 + row + ui.dp(2))), alloc::vec![
+                        self.menu_open(ui, Some([x, y0, b[k], row]), alloc::vec![
                             (t("Edit board").into(), board, 0, Do::EditBoard),
                             (t("Manage boards").into(), true, 0, Do::ManageBoards),
                             (t("Delete board").into(), board, ML_SEP, Do::DeleteBoard),

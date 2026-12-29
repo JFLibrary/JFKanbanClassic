@@ -96,3 +96,16 @@ click #111
 wait 30
 expect listitem:"Taxes" exists
 expect_nowarn
+
+# the website, the bug reports, the privacy policy
+key esc
+wait 30
+click "Settings"
+wait 50
+wheel #510 -900
+wait 60
+expect text:"New versions are published at kanban.jfreund.org." exists
+expect button:"Open website" exists
+expect link:"Report a bug on GitHub" exists
+expect link:"Privacy policy" exists
+expect_nowarn

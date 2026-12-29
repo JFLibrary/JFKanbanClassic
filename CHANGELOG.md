@@ -21,7 +21,7 @@ The first version of Kanban Tasker SoloSync written in Rust with [JFLib](https:/
 - Dates that were changed here have to fit those another device changed meanwhile (a reminder needs its due
   time, a task does not end before it starts). Otherwise the form takes over the current values and asks again.
 - A damaged recovery copy is set aside under another name instead of keeping a valid data file from opening.
-- *App updates* opens the releases page; the Microsoft Store, the update from a file and the offer to pin the
-  app to the taskbar are gone.
+- *App updates* opens [kanban.jfreund.org](https://kanban.jfreund.org), a link below it the bug reports on
+  GitHub; the Microsoft Store, the update from a file and the offer to pin the app to the taskbar are gone.
 - The first start takes the system's language when the app speaks it.
 - Narrow windows: the board selector moves into a row of its own, the buttons of the header show icons.
