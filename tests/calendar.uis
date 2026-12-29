@@ -1,0 +1,24 @@
+#!args --demo --size 1404x853 --anim off
+# the task calendar: due days are marked, a day lists its tasks, a task opens
+sync
+wait 50
+click "Calendar"
+wait 50
+cmd 8 20745
+wait 20
+expect heading:"October 2026" exists
+click #400
+wait 20
+expect heading:"September 2026" exists
+expect button:"9/23/2026, 2 tasks" exists
+expect button:"9/25/2026" exists
+click button:"9/23/2026, 2 tasks"
+wait 30
+expect text:"Tasks due on 9/23/2026" exists
+expect button:"11:00 AM · Organise the materials" exists
+shot build/test/calendar.png
+click button:"5:30 PM · Plan the gallery wall"
+wait 60
+expect dialog:"Task calendar" missing
+expect heading:"Edit task" exists
+expect_nowarn

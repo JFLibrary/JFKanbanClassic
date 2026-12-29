@@ -1,0 +1,27 @@
+#!args --config mem://start --size 1000x700 --anim off --lang en
+# the first start: the welcome page, a new data file through the library's own file dialog
+sync
+wait 50
+expect heading:"Your boards, in one local file" exists
+expect #141 text "No data file open"
+expect "Calendar" disabled
+shot build/test/welcome.png
+click "Create data file"
+wait 50
+expect dialog:"Speichern unter" missing
+key ctrl+a
+type "/tmp/kanban-start-test/new.kanban.json"
+key esc
+wait 50
+expect heading:"Your boards, in one local file" exists
+click "Settings"
+wait 50
+expect text:"No data file selected." exists
+click tab:"Advanced"
+wait 30
+click #526
+wait 30
+expect text:"Open a data file to manage groups." exists
+click "Close"
+wait 50
+expect_nowarn

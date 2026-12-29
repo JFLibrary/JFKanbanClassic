@@ -1,0 +1,42 @@
+#!args --demo --size 1404x853 --anim off
+# other scales, narrow windows (the editor over the board, the header in two rows, icons for the
+# texts of its buttons) and high contrast
+sync
+wait 50
+scale 150
+wait 50
+expect #104 rect 1340 44 44 32
+expect listitem:"Clear the desk, Low priority" rect 967 * * *
+shot build/test/scale150.png
+click "Settings"
+wait 50
+shot build/test/settings150.png
+key esc
+wait 50
+expect dialog:"Settings" missing
+scale 100
+
+size 900 700
+wait 50
+click listitem:"Find a desk lamp, Low priority"
+wait 50
+expect heading:"Edit task" exists
+# what lies beside the editor waits
+click 100,250
+wait 50
+expect dialog:"Discard task draft?" missing
+expect #202 exists
+shot build/test/overlay.png
+size 420 800
+wait 50
+shot build/test/narrow-editor.png
+click "Cancel"
+wait 50
+expect #111 rect * 88 340 32
+expect #101 rect * * 44 32
+shot build/test/narrow.png
+size 1404 853
+theme contrast
+wait 50
+shot build/test/contrast.png
+expect_nowarn

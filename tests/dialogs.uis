@@ -1,0 +1,94 @@
+#!args --demo --size 1404x853 --anim off
+# boards and columns: create, edit, errors in the dialog, delete several boards
+sync
+wait 50
+click "New board"
+wait 50
+expect dialog:"New board" exists
+expect #320 focused
+key enter
+sync
+wait 50
+expect text:"Board name cannot be empty." exists
+type "Garden"
+key enter
+sync
+wait 50
+expect dialog:"New board" missing
+expect combo:"Garden" exists
+expect heading:"Backlog" exists
+expect heading:"Completed" exists
+expect heading:"Review" exists
+
+# (the sixth place is right of the window)
+wheel 700,400 -1200
+wait 50
+click "+ New column"
+wait 50
+type "backlog"
+key enter
+sync
+wait 50
+expect text:"This board already has a column with that name." exists
+key ctrl+a
+type "Ideas"
+click #323
+key ctrl+a
+type "0"
+click "Save"
+sync
+wait 50
+expect heading:"Ideas" exists
+expect text:"0 tasks" exists
+
+click "Board actions"
+wait 20
+click menuitem:"Edit board"
+wait 50
+expect dialog:"Edit board" exists
+key ctrl+a
+type "Garden & house"
+click "Save"
+sync
+wait 50
+expect combo:"Garden & house" exists
+
+click "Board actions"
+wait 20
+click menuitem:"Manage boards"
+wait 50
+click "Delete selected boards"
+wait 30
+expect text:"Select at least one board." exists
+click checkbox:"Weekend plans"
+click checkbox:"Garden & house"
+click "Delete selected boards"
+wait 30
+expect button:"Confirm deletion of 2 board(s)" exists
+click button:"Confirm deletion of 2 board(s)"
+sync
+wait 50
+expect text:"Boards deleted." exists
+expect checkbox:"Weekend plans" missing
+shot build/test/manage.png
+click "Close"
+wait 50
+expect combo:"Studio refresh" exists
+
+click "Board actions"
+wait 20
+click menuitem:"Delete board"
+wait 50
+expect dialog:"Delete board?" exists
+click button:"Delete"
+sync
+wait 50
+expect heading:"Ready for your first board" exists
+shot build/test/first.png
+click "Create your first board"
+wait 50
+expect dialog:"New board" exists
+key esc
+wait 50
+expect dialog:"New board" missing
+expect_nowarn

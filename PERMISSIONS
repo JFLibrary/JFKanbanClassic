@@ -1,0 +1,5 @@
+# What the app may do (JFLib checks it in its platform layer).  There is no net rule: the app
+# cannot open a connection, your sync client moves the file.
+fs.write **                  # the data file lies where the user wants it, copies of a sync client beside it
+fs.user                      # the files the user opens (file dialog)
+url https                    # the releases page and the privacy policy, in the browser

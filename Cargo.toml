@@ -1,0 +1,62 @@
+# Kanban Tasker SoloSync: personal kanban boards in one local file, written in Rust with JFLib
+# (https://jflib.org).
+[package]
+name = "KanbanTasker"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.98"
+license = "MIT"
+repository = "https://github.com/JFLibrary/JFKanbanClassic"
+publish = false
+autobins = false
+autoexamples = false
+autotests = false
+autobenches = false
+
+# The app is the library crate, so the same code also builds for Android (cargo jflib
+# android); the program only links it.
+[lib]
+name = "kanban_tasker"
+path = "src/lib.rs"
+doctest = false
+
+[[bin]]
+name = "KanbanTasker"
+path = "src/main.rs"
+test = false
+bench = false
+
+# (the unit tests need std: cargo test --lib --features jflib/std.  Not as a dev-dependency:
+# cargo jflib package would take the app for one with std and make no package for another system)
+[dependencies]
+jflib = "0.2.2"
+
+[build-dependencies]
+jflib-build = "0.2.2"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = [
+    'cfg(jfgui_assets)',    # ui::main!: the app has assets/
+    'cfg(jfgui_dev)',       # a development build
+    'cfg(jfgui_glibc)',     # Linux against glibc, not static
+    'cfg(jfgui_manifest)',  # ui::main!: PERMISSIONS as a file
+    'cfg(jfgui_package)',   # ui::main!: PACKAGE as a file
+    'cfg(web_threads)',     # the browser with threads
+] }
+
+# Cargo takes no profile from a dependency.  JFLib's runtime needs panic = "abort"; a development
+# build without overflow checks and debug assertions is the build JFLib is tested with.
+[profile.dev]
+panic = "abort"
+opt-level = 1
+debug = 0
+debug-assertions = false
+overflow-checks = false
+
+[profile.release]
+panic = "abort"
+opt-level = 2
+codegen-units = 1
+lto = "fat"
+debug = 0
+strip = "symbols"
