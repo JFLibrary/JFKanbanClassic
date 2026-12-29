@@ -758,13 +758,22 @@ impl Kanban {
                 _ => (t("Settings"), IC_SETTINGS, true),
             };
             ui.next_rect_px(x, y0, b[k], row);
-            let mut flags = if on { 0 } else { ST_DISABLED };
-            if k > 1 || !texts {
-                ui.next_icon(icon);
-                flags |= ST_ICON_ONLY;
+            let symbol = k > 1 || !texts;
+            ui.next_flags(if on { 0 } else { ST_DISABLED } | if symbol { ST_ICON_ONLY } else { 0 });
+            let ev = ui.button(id, label);
+            if symbol {
+                // as large as WinUI's SymbolIcon: its glyphs fill 20 DIP, the library's have a
+                // margin (a button's own icon would be 16 DIP with it)
+                let s = ui.dp(26);
+                let c = ui.color(match () {
+                    _ if !on => T_TEXT_DISABLED,
+                    _ if ev & EV_HELD != 0 && ev & EV_HOVER != 0 => T_TEXT2,
+                    _ => T_TEXT,
+                });
+                ui.draw_color(c);
+                ui.draw_icon(icon, x + ((b[k] - s) >> 1), y0 + ((row - s) >> 1), s << 8);
             }
-            ui.next_flags(flags);
-            let hit = ui.button(id, label) & EV_ACT != 0;
+            let hit = ev & EV_ACT != 0;
             if id == ID_NEW_BOARD && texts {
                 ui.tooltip(t("Create a board"));
             }
